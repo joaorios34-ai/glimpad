@@ -77,6 +77,7 @@ Adaptado das diretrizes inspiradas em Andrej Karpathy (github.com/multica-ai/and
 
 ## Próximos passos combinados
 1. **Site de teste da família**: página estática no Cloudflare Pages, protegida pelo Cloudflare Access com código por e-mail (grátis até 50 pessoas). Terá o download do instalador, o passo a passo, o que testar e como avisar de erros. Os arquivos do Pages têm limite de 25 MiB, e o instalador tem cerca de 23 MB.
-2. **Publicar no GitHub**: repositório limpo e primeira release com o instalador.
+2. ~~**Publicar no GitHub**~~: feito em 29/11/2026. Repositório público `joaorios34-ai/painel-pc`, release v1.0.5 com o instalador. Pendente: o PR #6 do Dependabot (TypeScript 7, Vite 8, Express 5, motion 14, lucide 1.x...) quebra o build e precisa de migração.
+2b. **Landing page** em `site/` (mesma stack do app): apresentação, documentação, download apontando para o GitHub Releases e novidades geradas no build a partir das releases.
 3. **App Android**: APK com Capacitor; a chave de assinatura fica só no GitHub Secrets.
 4. **graphify** (`uv tool install graphifyy --python 3.13`, depois `/graphify .`) para mapear o projeto. O Python 3.15 não funciona, porque o tree-sitter não tem versão pronta para ele.
