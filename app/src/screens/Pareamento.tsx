@@ -1,0 +1,74 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { MonitorSmartphone } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { useConexao } from '@/lib/conexao'
+
+export function Pareamento() {
+  const { salvarToken } = useConexao()
+  const [codigo, setCodigo] = useState('')
+  const [erro, setErro] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  // Veio pelo QR code (?parear=123456): preenche e pareia sozinho.
+  const doQR = useRef(new URLSearchParams(location.search).get('parear')?.replace(/\D/g, '').slice(0, 6) ?? '')
+  useEffect(() => {
+    const c = doQR.current
+    doQR.current = ''
+    history.replaceState(null, '', location.pathname) // tira o código da barra de endereço
+    if (c.length === 6) { setCodigo(c); parear(c) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const enviar = (e: FormEvent) => {
+    e.preventDefault()
+    parear(codigo)
+  }
+
+  const parear = async (codigo: string) => {
+    setErro('')
+    setEnviando(true)
+    try {
+      const r = await fetch('/api/parear', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigo, nome: /iPhone/.test(navigator.userAgent) ? 'iPhone' : 'Celular' }),
+      })
+      const dados = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(dados.erro || 'Não deu certo. Tente de novo.')
+      salvarToken(dados.token)
+    } catch (err) {
+      setErro(err instanceof Error && err.message !== 'Failed to fetch' ? err.message : 'Não achei o PC. Ele está ligado e na mesma rede?')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <main className="flex h-full items-center justify-center p-6">
+      <form onSubmit={enviar} className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
+        <MonitorSmartphone className="size-10 text-indigo-300" strokeWidth={1.6} aria-hidden />
+        <div>
+          <h1 className="text-xl font-bold">Parear com o PC</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            No PC, abra <span className="font-semibold text-foreground">localhost:3000/parear</span> e escaneie o QR code com a câmera, ou digite o código aqui.
+          </p>
+        </div>
+        <label htmlFor="codigo" className="sr-only">Código de 6 dígitos</label>
+        <input
+          id="codigo"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={6}
+          value={codigo}
+          onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ''))}
+          className="h-14 w-56 rounded-xl border bg-card text-center text-3xl font-bold tracking-[0.4em] outline-none focus:ring-[3px] focus:ring-ring/50 placeholder:text-slate-700"
+          placeholder="000000"
+        />
+        {erro && <p role="alert" className="text-sm text-rose-400">{erro}</p>}
+        <Button type="submit" disabled={codigo.length !== 6 || enviando} className="w-56">
+          {enviando ? 'Pareando…' : 'Parear'}
+        </Button>
+      </form>
+    </main>
+  )
+}

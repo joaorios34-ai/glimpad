@@ -1,0 +1,18 @@
+{
+  "porta": 3000,
+  "acesso": "rede-local",
+  "capaEmAltaResolucao": false,
+  "logDetalhado": false,
+  "nomeDoPC": "",
+  "atalhos": [
+    { "id": "navegador", "nome": "Navegador", "tipo": "app", "alvo": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "icone": "globe", "cor": "#0369a1", "noInicio": true },
+    { "id": "arquivos", "nome": "Arquivos", "tipo": "app", "alvo": "C:\\Windows\\explorer.exe", "icone": "folder", "cor": "#b45309", "noInicio": true },
+    { "id": "calculadora", "nome": "Calculadora", "tipo": "app", "alvo": "calc.exe", "icone": "box", "cor": "#15803d", "noInicio": false },
+    { "id": "github", "nome": "GitHub", "tipo": "site", "alvo": "https://github.com", "icone": "code", "cor": "#7e22ce", "noInicio": true },
+    { "id": "previsao", "nome": "Previsão do tempo", "tipo": "site", "alvo": "https://www.climatempo.com.br", "abrirNo": "celular", "icone": "gauge", "cor": "#0f766e", "noInicio": false }
+  ],
+  "modoNoturno": { "ativo": true, "inicio": "23:00", "fim": "07:00" },
+  "protecaoDeTela": { "moverPixels": true, "escurecerAposMinutos": 5 },
+  "orientacao": { "travarHorizontal": true, "lado": "esquerda" },
+  "temperatura": { "libreHardwareMonitorUrl": "http://localhost:8085/data.json" }
+}

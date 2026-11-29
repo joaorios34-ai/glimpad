@@ -1,0 +1,28 @@
+# Dependências e builds
+node_modules/
+app/dist/
+dist/
+android/app/build/
+
+# Dados pessoais: NUNCA vão para o GitHub
+config.json
+config.json.*
+server/data/
+*.log
+.env
+.env.*
+# Chaves de assinatura do app Android (ficam só no GitHub Secrets)
+*.jks
+*.keystore
+keystore.properties
+# Sistema
+.DS_Store
+Thumbs.db
+
+scripts/instalador/estagio/
+
+# Ferramentas locais de desenvolvimento
+.claude/settings.local.json
+.omc/
+graphify-out/
+_to_delete/

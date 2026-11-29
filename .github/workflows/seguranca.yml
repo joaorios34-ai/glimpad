@@ -1,0 +1,45 @@
+name: Segurança
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 9 * * 1" # toda segunda
+
+permissions:
+  contents: read
+
+jobs:
+  segredos:
+    name: Procura senhas e chaves no código
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependencias:
+    name: Falhas conhecidas nas dependências
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+
+  build:
+    name: Compila o app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Confere que nenhum dado pessoal entrou no repositório
+        run: |
+          test ! -f config.json || (echo "config.json não deve ser commitado" && exit 1)
+          test ! -d server/data || (echo "server/data não deve ser commitado" && exit 1)

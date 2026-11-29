@@ -1,0 +1,18 @@
+{
+  "name": "painel-pc",
+  "version": "1.0.4",
+  "private": true,
+  "description": "Painel de controle do PC para o iPhone (PWA em React + servidor Node).",
+  "type": "module",
+  "workspaces": [
+    "app",
+    "server"
+  ],
+  "scripts": {
+    "build": "npm run build -w app",
+    "start": "node server/src/index.js",
+    "dev:server": "node --watch server/src/index.js",
+    "dev:app": "npm run dev -w app",
+    "testar-midia": "powershell -NoProfile -ExecutionPolicy Bypass -File server/helpers/midia.ps1"
+  }
+}
