@@ -19,7 +19,7 @@ jobs:
         with: { node-version: 20, cache: npm }
       - run: sudo apt-get update && sudo apt-get install -y nsis osslsigncode
       - run: bash scripts/instalador/construir.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: instalador
           path: dist/PainelDoPC-Instalador-*
