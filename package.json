@@ -1,6 +1,6 @@
 {
   "name": "painel-pc",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "description": "Painel de controle do PC para o iPhone (PWA em React + servidor Node).",
   "type": "module",
