@@ -56,7 +56,16 @@
 .cena-estado { opacity: 0; transition: opacity 300ms var(--saida); }
 .cena-estado[data-ativa="true"] { opacity: 1; }
 .cena-camera { transform-origin: 47% 53%; will-change: transform; }
-.passo-risco { transform: scaleX(1); transform-origin: left; }
+/* O risco é um fundo de 1,5 px em cada linha do texto (box-decoration-break), para não cruzar o meio
+   quando o passo quebra em duas linhas. */
+.passo-risco {
+  background-image: linear-gradient(var(--texto-suave), var(--texto-suave));
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 100% 1.5px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 /* Recorte da foto (1672x941) igual ao do Figma no computador; no celular, recorte mais fechado no celular da foto. */
 .cena-quadro { aspect-ratio: 1032 / 361; }
 .cena-foto { width: 162.02%; left: -62.02%; top: -83.1%; }
@@ -79,7 +88,7 @@
     .cena-rolagem { height: 240vh; }
     .cena-palco { position: sticky; top: 0; height: 100svh; }
     .cena-camera { animation: cena-aproxima linear both; animation-timeline: --cena; animation-range: contain 0% contain 85%; }
-    .passo-risco { transform: scaleX(0); animation: cena-risca linear both; animation-timeline: --cena; }
+    .passo-risco { background-size: 0% 1.5px; animation: cena-risca linear both; animation-timeline: --cena; }
     .passo-risco[data-n="1"] { animation-range: contain 10% contain 24%; }
     .passo-risco[data-n="2"] { animation-range: contain 24% contain 36%; }
     .passo-risco[data-n="3"] { animation-range: contain 36% contain 46%; }
@@ -91,7 +100,7 @@
 @media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
   @supports (animation-timeline: scroll()) {
     .cena-camera { animation: cena-aproxima-celular linear both; animation-timeline: scroll(root); animation-range: 0px 440px; }
-    .passo-risco { transform: scaleX(0); animation: cena-risca linear both; animation-timeline: scroll(root); }
+    .passo-risco { background-size: 0% 1.5px; animation: cena-risca linear both; animation-timeline: scroll(root); }
     .passo-risco[data-n="1"] { animation-range: 40px 160px; }
     .passo-risco[data-n="2"] { animation-range: 160px 260px; }
     .passo-risco[data-n="3"] { animation-range: 260px 360px; }
@@ -100,7 +109,7 @@
 }
 @keyframes cena-aproxima { to { transform: scale(1.45); } }
 @keyframes cena-aproxima-celular { to { transform: scale(1.3); } }
-@keyframes cena-risca { to { transform: scaleX(1); } }
+@keyframes cena-risca { to { background-size: 100% 1.5px; } }
 @keyframes cena-aperta { 50% { transform: scale(0.94); } }
 
 @layer base {
