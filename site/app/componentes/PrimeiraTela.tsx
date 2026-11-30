@@ -89,7 +89,7 @@ export function PrimeiraTela({ idioma, tamanho, urlExe }: { idioma: Idioma; tama
         {x.passos[tarefa].map((p, i) => (
           <li key={`${tarefa}-${i}`} className="flex items-center gap-3 text-texto-suave">
             <span className="grid size-7 shrink-0 place-items-center rounded-[6px] border border-borda-forte text-xs">{i + 1}</span>
-            <span className="relative">{p}<span className="passo-risco absolute inset-x-0 top-1/2 h-[1.5px] bg-texto-suave" data-n={i + 1} aria-hidden /></span>
+            <span><span className="passo-risco" data-n={i + 1}>{p}</span></span>
           </li>
         ))}
       </ol>
