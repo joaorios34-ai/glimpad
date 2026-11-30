@@ -29,3 +29,7 @@ Servida pelo PC, ela ficaria presa ao endereço de cada PC e não teria os recur
 - Biblioteca de QR e plugin de tela acesa compatíveis com o Capacitor 9.
 - Android 14+ e permissões de rede local.
 - Privacidade: a leitura do QR é feita no aparelho; nada sai para a internet. Atualizar o `PRIVACIDADE.md` se algo mudar.
+
+## Andamento
+- 30/11/2026: etapa 1 (HTTPS local no servidor) e etapa 2 (projeto Capacitor, plugin ConexaoSegura, pareamento pelo endereço do Tailscale e APK de teste no Actions, workflow `App Android`) prontas. Ainda não testado em aparelho ou emulador.
+- Falta: leitor de QR (para a rede local com certificado fixado), tela acesa e orientação no Android, assinatura de distribuição com a chave nos Secrets, site com o download.
