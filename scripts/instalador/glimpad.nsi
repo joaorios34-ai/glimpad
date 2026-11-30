@@ -1,4 +1,4 @@
-; Instalador do Painel do PC (NSIS 3).
+; Instalador do Glimpad (NSIS 3).
 ; Gerado por scripts/instalador/construir.sh, que monta a pasta "estagio" antes.
 ; Instala só para o usuário atual: não pede senha de administrador.
 
@@ -9,13 +9,24 @@ RequestExecutionLevel user
 !ifndef VERSAO
   !define VERSAO "1.0.0"
 !endif
-!define NOME "Painel do PC"
-!define CHAVE_DESINSTALAR "Software\Microsoft\Windows\CurrentVersion\Uninstall\PainelDoPC"
+!define NOME "Glimpad"
+!define CHAVE_DESINSTALAR "Software\Microsoft\Windows\CurrentVersion\Uninstall\Glimpad"
 !define PORTA "3000"
+
+; Instalação antiga, de quando o projeto se chamava "Painel do PC".
+; CHAVE_ANTIGA e PASTA_ANTIGA podem ser trocadas no build (-D) para testar a
+; migração com uma instalação antiga de mentira, sem tocar na de verdade.
+!define NOME_ANTIGO "Painel do PC"
+!ifndef CHAVE_ANTIGA
+  !define CHAVE_ANTIGA "Software\Microsoft\Windows\CurrentVersion\Uninstall\PainelDoPC"
+!endif
+!ifndef PASTA_ANTIGA
+  !define PASTA_ANTIGA "$LOCALAPPDATA\Programs\PainelDoPC"
+!endif
 
 Name "${NOME}"
 OutFile "${SAIDA}"
-InstallDir "$LOCALAPPDATA\Programs\PainelDoPC"
+InstallDir "$LOCALAPPDATA\Programs\Glimpad"
 InstallDirRegKey HKCU "${CHAVE_DESINSTALAR}" "InstallLocation"
 BrandingText "${NOME} ${VERSAO}"
 
@@ -65,6 +76,53 @@ VIAddVersionKey "LegalCopyright" "MIT"
     Pop $0
 !macroend
 
+; Traz a configuração e os aparelhos pareados da instalação "Painel do PC" e
+; remove a antiga. Só apaga a pasta antiga depois de confirmar que a cópia chegou.
+Function MigrarDoPainelDoPC
+  ReadRegStr $R0 HKCU "${CHAVE_ANTIGA}" "InstallLocation"
+  StrCmp $R0 "" 0 +2
+    StrCpy $R0 "${PASTA_ANTIGA}"
+  StrCmp $R0 $INSTDIR fim
+  IfFileExists "$R0\*.*" 0 fim
+
+  DetailPrint "Encontrei o ${NOME_ANTIGO} em $R0. Trazendo as suas configurações."
+  IfFileExists "$R0\scripts\parar.ps1" 0 +3
+    nsExec::Exec 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$R0\scripts\parar.ps1"'
+    Pop $0
+  Sleep 800
+
+  CreateDirectory "$INSTDIR\server"
+  ; Não sobrescreve nada que já exista na pasta nova.
+  IfFileExists "$INSTDIR\config.json" +3 0
+    IfFileExists "$R0\config.json" 0 +2
+      CopyFiles /SILENT "$R0\config.json" "$INSTDIR\config.json"
+  IfFileExists "$INSTDIR\config.json.bak" +3 0
+    IfFileExists "$R0\config.json.bak" 0 +2
+      CopyFiles /SILENT "$R0\config.json.bak" "$INSTDIR\config.json.bak"
+  IfFileExists "$INSTDIR\server\data\*.*" +3 0
+    IfFileExists "$R0\server\data\*.*" 0 +2
+      CopyFiles /SILENT "$R0\server\data" "$INSTDIR\server"
+
+  ; Confere a cópia antes de apagar qualquer coisa da pasta antiga.
+  IfFileExists "$R0\config.json" 0 +2
+    IfFileExists "$INSTDIR\config.json" 0 falhou
+  IfFileExists "$R0\server\data\dispositivos.json" 0 +2
+    IfFileExists "$INSTDIR\server\data\dispositivos.json" 0 falhou
+
+  Delete "$SMSTARTUP\${NOME_ANTIGO}.lnk"
+  Delete "$DESKTOP\${NOME_ANTIGO} - Administração.url"
+  RMDir /r "$SMPROGRAMS\${NOME_ANTIGO}"
+  DeleteRegKey HKCU "${CHAVE_ANTIGA}"
+  RMDir /r "$R0"
+  DetailPrint "Configurações e aparelhos pareados trazidos. A pasta antiga foi removida."
+  Goto fim
+
+  falhou:
+    DetailPrint "Não consegui copiar tudo do ${NOME_ANTIGO}. A pasta antiga ficou intacta em $R0."
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Não consegui trazer todas as configurações do ${NOME_ANTIGO}.$\r$\n$\r$\nNada foi apagado: a instalação antiga continua em$\r$\n$R0" /SD IDOK
+  fim:
+FunctionEnd
+
 Section "${NOME}" SecPrincipal
   SectionIn RO
   SetOutPath "$INSTDIR"
@@ -72,6 +130,9 @@ Section "${NOME}" SecPrincipal
   ; Atualização: para o servidor antigo antes de trocar os arquivos.
   !insertmacro PararServidor
   Sleep 800
+
+  ; Vindo do "Painel do PC": traz configuração e aparelhos antes de instalar.
+  Call MigrarDoPainelDoPC
 
   ; Remove só o código antigo. config.json e server\data (aparelhos) ficam.
   RMDir /r "$INSTDIR\app"
@@ -96,7 +157,7 @@ Section "${NOME}" SecPrincipal
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
   WriteRegStr HKCU "${CHAVE_DESINSTALAR}" "DisplayName" "${NOME}"
   WriteRegStr HKCU "${CHAVE_DESINSTALAR}" "DisplayVersion" "${VERSAO}"
-  WriteRegStr HKCU "${CHAVE_DESINSTALAR}" "Publisher" "Painel do PC (código aberto)"
+  WriteRegStr HKCU "${CHAVE_DESINSTALAR}" "Publisher" "Glimpad (código aberto)"
   WriteRegStr HKCU "${CHAVE_DESINSTALAR}" "DisplayIcon" "$INSTDIR\icone.ico"
   WriteRegStr HKCU "${CHAVE_DESINSTALAR}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${CHAVE_DESINSTALAR}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'

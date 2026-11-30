@@ -1,4 +1,4 @@
-﻿# Para o servidor do Painel do PC (só o desta pasta).
+﻿# Para o servidor do Glimpad (só o desta pasta).
 $raiz = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $node = Join-Path $raiz 'runtime\node.exe'
 Get-CimInstance Win32_Process -Filter "Name='node.exe'" |

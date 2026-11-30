@@ -1,4 +1,4 @@
-# Painel do PC — contexto para o Claude
+# Glimpad (antes "Painel do PC") — contexto para o Claude
 
 Responda sempre em **português do Brasil**. O alvo principal é Windows no PC e iPhone no celular, com acesso pelo Tailscale (HTTPS pelo `tailscale serve`).
 
@@ -43,7 +43,9 @@ Um painel no estilo PhoneBox para controlar e acompanhar o PC pelo celular:
   - Use `pontoNoElemento()` para converter toques; o slider é próprio por causa disso.
 - **`app/src/hooks/uteis.ts`**: `useTelaAcesa` usa o Wake Lock e, se ele falhar, um vídeo mudo em loop (`public/acordado.mp4`).
 - **`scripts/instalador/`**: instalador NSIS. `construir.sh` monta tudo com o Node 22 para Windows do pacote npm `node-win-x64` e confere a assinatura da OpenJS.
-  - Instala em `%LOCALAPPDATA%\Programs\PainelDoPC`, sem pedir administrador. Ao atualizar, mantém o `config.json` e `server\data`.
+  - Instala em `%LOCALAPPDATA%\Programs\Glimpad`, sem pedir administrador. Ao atualizar, mantém o `config.json` e `server\data`.
+  - Se achar uma instalação antiga do "Painel do PC" (`%LOCALAPPDATA%\Programs\PainelDoPC`), traz o `config.json` e o `server\data` e só então remove a antiga (função `MigrarDoPainelDoPC` em `glimpad.nsi`).
+  - As chaves `painel-pc-token` e `painel-pc-orientacao` no celular mantêm o nome antigo: mudar tiraria o acesso de quem já pareou.
 - **`scripts/iniciar-oculto.vbs`**: liga o servidor escondido. A pasta `server\data` é criada pelo VBS; não ponha `if not exist` dentro do `cmd /c`, porque ele engole o resto da linha.
 
 ## Regras do projeto
@@ -77,7 +79,7 @@ Adaptado das diretrizes inspiradas em Andrej Karpathy (github.com/multica-ai/and
 
 ## Próximos passos combinados
 1. **Site de teste da família**: página estática no Cloudflare Pages, protegida pelo Cloudflare Access com código por e-mail (grátis até 50 pessoas). Terá o download do instalador, o passo a passo, o que testar e como avisar de erros. Os arquivos do Pages têm limite de 25 MiB, e o instalador tem cerca de 23 MB.
-2. ~~**Publicar no GitHub**~~: feito em 29/11/2026. Repositório público `joaorios34-ai/painel-pc`, release v1.0.5 com o instalador. Pendente: o PR #6 do Dependabot (TypeScript 7, Vite 8, Express 5, motion 14, lucide 1.x...) quebra o build e precisa de migração.
+2. ~~**Publicar no GitHub**~~: feito em 29/11/2026. Repositório público `joaorios34-ai/glimpad` (antes `painel-pc`, que redireciona), release v1.0.5 com o instalador. Pendente: o PR #6 do Dependabot (TypeScript 7, Vite 8, Express 5, motion 14, lucide 1.x...) quebra o build e precisa de migração.
 2b. **Landing page** em `site/` (mesma stack do app): apresentação, documentação, download apontando para o GitHub Releases e novidades geradas no build a partir das releases.
 3. **App Android**: APK com Capacitor; a chave de assinatura fica só no GitHub Secrets.
 4. **graphify** (`uv tool install graphifyy --python 3.13`, depois `/graphify .`) para mapear o projeto. O Python 3.15 não funciona, porque o tree-sitter não tem versão pronta para ele.

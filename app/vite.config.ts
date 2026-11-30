@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'icone.svg', 'acordado.mp4'],
       manifest: {
-        name: 'Painel do PC',
-        short_name: 'Painel',
+        name: 'Glimpad',
+        short_name: 'Glimpad',
         description: 'Controle e acompanhe o seu PC pelo iPhone.',
         lang: 'pt-BR',
         display: 'standalone',

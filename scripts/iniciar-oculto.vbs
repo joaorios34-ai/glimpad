@@ -1,4 +1,4 @@
-' Inicia o servidor do Painel do PC sem abrir janela.
+' Inicia o servidor do Glimpad sem abrir janela.
 ' Usa o Node que vem com o instalador (runtime\node.exe) ou, se não houver, o Node do sistema.
 ' O log fica em server\data\log.txt
 Set fso = CreateObject("Scripting.FileSystemObject")

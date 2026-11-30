@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gera o instalador do Windows (PainelDoPC-Instalador-<versão>.exe).
+# Gera o instalador do Windows (Glimpad-Instalador-<versão>.exe).
 # Roda no Linux ou no GitHub Actions. Precisa de: node, npm, makensis (NSIS 3).
 #   Ubuntu: sudo apt-get install nsis
 set -euo pipefail
@@ -9,7 +9,7 @@ AQUI="$(cd "$(dirname "$0")" && pwd)"
 RAIZ="$(cd "$AQUI/../.." && pwd)"
 VERSAO="$(node -p "require('$RAIZ/package.json').version")"
 ESTAGIO="$AQUI/estagio"
-SAIDA="$RAIZ/dist/PainelDoPC-Instalador-$VERSAO.exe"
+SAIDA="$RAIZ/dist/Glimpad-Instalador-$VERSAO.exe"
 
 echo "==> Compilando o app"
 (cd "$RAIZ" && npm ci --no-audit --no-fund && npm run build)
@@ -47,6 +47,6 @@ fi
 
 echo "==> Gerando o instalador"
 mkdir -p "$RAIZ/dist"
-(cd "$AQUI" && makensis -V2 -DVERSAO="$VERSAO" -DSAIDA="$SAIDA" painel-pc.nsi)
+(cd "$AQUI" && makensis -V2 -DVERSAO="$VERSAO" -DSAIDA="$SAIDA" glimpad.nsi)
 sha256sum "$SAIDA" | tee "$SAIDA.sha256"
 echo "==> Pronto: $SAIDA"
