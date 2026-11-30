@@ -9,6 +9,7 @@ export type Versao = {
   data: string; // ISO
   url: string; // página da release
   instalador: { nome: string; bytes: number; url: string } | null;
+  android: { nome: string; bytes: number; url: string } | null; // APK assinado, quando a versão tiver
   sha256: string | null;
   notas: Record<Idioma, string>; // Markdown de cada idioma
 };
@@ -49,6 +50,7 @@ async function buscar(): Promise<Versao[]> {
 async function converter(r: ReleaseApi): Promise<Versao> {
   const exe = r.assets.find((a) => a.name.endsWith(".exe"));
   const sha = r.assets.find((a) => a.name.endsWith(".exe.sha256"));
+  const apk = r.assets.find((a) => a.name.endsWith(".apk"));
   let sha256: string | null = null;
   if (sha) {
     const t = await fetch(sha.browser_download_url);
@@ -61,6 +63,7 @@ async function converter(r: ReleaseApi): Promise<Versao> {
     data: r.published_at,
     url: r.html_url,
     instalador: exe ? { nome: exe.name, bytes: exe.size, url: exe.browser_download_url } : null,
+    android: apk ? { nome: apk.name, bytes: apk.size, url: apk.browser_download_url } : null,
     sha256,
     notas: separarNotas(r.body ?? ""),
   };
@@ -85,3 +88,6 @@ export function dataPorExtenso(iso: string, idioma: Idioma): string {
     day: "numeric", month: "long", year: "numeric", timeZone: "America/Sao_Paulo",
   });
 }
+
+/** APK de teste (pré-lançamento "android-teste"), usado enquanto a versão não traz o APK assinado. */
+export const APK_TESTE = "https://github.com/joaorios34-ai/glimpad/releases/download/android-teste/glimpad-android-teste.apk";
