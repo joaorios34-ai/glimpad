@@ -29,6 +29,7 @@ Um painel no estilo PhoneBox para controlar e acompanhar o PC pelo celular:
   - Rotas de administração usam o middleware `soNoPC`: só localhost (sem X-Forwarded-For), mesma origem, JSON.
   - `/parear` mostra QR code, código e lista de aparelhos.
   - `POST /api/admin/reiniciar` abre uma cópia nova do servidor e sai.
+- **`server/src/tls.js`**: nos dois modos, gera o certificado próprio do PC (em `server/data/tls`) para o HTTPS da porta seguinte, usado pelo app Android; a impressão SHA-256 vai no QR (`&tls=porta&fp=impressão&lan=IP do Wi-Fi`).
 - **`server/src/endereco.js`**: descobre o endereço que vai no QR.
   - No modo `acesso: "tailscale"`, roda `tailscale serve --bg <porta>` sozinho e guarda o resultado em `estadoTailscale`.
   - No modo rede local, usa o IP do Wi-Fi.

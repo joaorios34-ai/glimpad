@@ -39,7 +39,7 @@ async function lerNomeTailscale() {
 }
 
 /** IPv4 da rede local (Wi-Fi ou cabo), sem o do Tailscale (100.64.0.0/10). */
-function ipDaRedeLocal() {
+export function ipDaRedeLocal() {
   const candidatos = [];
   for (const [nome, lista] of Object.entries(os.networkInterfaces())) {
     for (const i of lista ?? []) {
