@@ -88,10 +88,14 @@ export function lerLinkDoQR(texto: string): { servidor: Servidor; codigo: string
     const codigo = u.searchParams.get('parear')?.replace(/\D/g, '') ?? ''
     const tls = u.searchParams.get('tls')
     const fp = u.searchParams.get('fp')
-    if (u.protocol === 'https:') return { servidor: { base: u.origin }, codigo }
-    if (tls && fp && /^[A-Za-z0-9_-]{43}$/.test(fp) && /^\d+$/.test(tls)) {
-      return { servidor: { base: `https://${u.hostname}:${tls}`, impressao: fp }, codigo }
+    // Preferência: a porta criptografada do Wi-Fi (funciona sem Tailscale). No modo Tailscale o link
+    // principal é o .ts.net e o IP do Wi-Fi vem em "lan".
+    const lan = u.searchParams.get('lan')
+    const hostLan = lan && /^[\d.]+$/.test(lan) ? lan : u.protocol === 'http:' ? u.hostname : null
+    if (hostLan && tls && fp && /^[A-Za-z0-9_-]{43}$/.test(fp) && /^\d+$/.test(tls)) {
+      return { servidor: { base: `https://${hostLan}:${tls}`, impressao: fp }, codigo }
     }
+    if (u.protocol === 'https:') return { servidor: { base: u.origin }, codigo }
     return null // http sem a porta criptografada: o Android não aceita
   } catch {
     return null
