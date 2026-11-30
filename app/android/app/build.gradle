@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "com.glimpad.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // No GitHub Actions: número da execução e versão do projeto. Cada build novo instala por cima do anterior.
+        versionCode((System.getenv("GLIMPAD_VERSION_CODE") ?: "1") as int)
+        versionName(System.getenv("GLIMPAD_VERSION_NAME") ?: "dev")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,10 +23,24 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Chave de assinatura definitiva: só existe no GitHub Actions (Secrets), nunca no repositório.
+    def chave = System.getenv("GLIMPAD_KEYSTORE")
+    signingConfigs {
+        if (chave) {
+            definitiva {
+                storeFile file(chave)
+                storePassword System.getenv("GLIMPAD_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("GLIMPAD_KEY_ALIAS")
+                keyPassword System.getenv("GLIMPAD_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled true
+            // Sem encolher o código: o app é pequeno e assim o plugin nativo não corre risco de sumir no build.
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (chave) signingConfig signingConfigs.definitiva
         }
     }
 }
