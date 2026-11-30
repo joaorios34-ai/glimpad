@@ -1,4 +1,4 @@
-package io.github.joaorios34ai.glimpad;
+package com.glimpad.app;
 
 import android.util.Base64;
 

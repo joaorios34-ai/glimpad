@@ -2,6 +2,7 @@
 
 Status: **aprovado pelo João em 30/11/2026**. Decisões:
 - APK com Capacitor (versão 9), com a interface do app dentro dele.
+- Identificador do app: `com.glimpad.app` (o João pretende comprar o domínio glimpad.com). Não muda depois: trocar faria o Android tratar como outro app.
 - O celular chega ao PC **sempre criptografado**: pelo Tailscale (HTTPS) ou pela rede local com HTTPS e certificado fixado.
 - No iPhone, nada muda; quando a conexão pela rede local é sem criptografia, o app avisa na tela (feito).
 - Não há aparelho Android para testar. O notebook do PC principal está com pouco espaço: o Android Studio e o emulador ficam em **outra máquina do João**. O APK é compilado no GitHub Actions (não precisa do Android Studio para gerar), baixado nessa outra máquina e testado no emulador. Depois, alguém da família testa pela área `/teste` do site.
