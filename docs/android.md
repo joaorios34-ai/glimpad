@@ -4,7 +4,8 @@ Status: **aprovado pelo João em 30/11/2026**. Decisões:
 - APK com Capacitor (versão 9), com a interface do app dentro dele.
 - O celular chega ao PC **sempre criptografado**: pelo Tailscale (HTTPS) ou pela rede local com HTTPS e certificado fixado.
 - No iPhone, nada muda; quando a conexão pela rede local é sem criptografia, o app avisa na tela (feito).
-- Não há aparelho Android para testar: emulador no PC (pedir antes de baixar o Android Studio) e depois alguém da família pela área `/teste` do site.
+- Não há aparelho Android para testar. O notebook do PC principal está com pouco espaço: o Android Studio e o emulador ficam em **outra máquina do João**. O APK é compilado no GitHub Actions (não precisa do Android Studio para gerar), baixado nessa outra máquina e testado no emulador. Depois, alguém da família testa pela área `/teste` do site.
+- No emulador da outra máquina dá para testar o caminho do Tailscale (pelo endereço `.ts.net` ou o IP 100.x do PC). O HTTPS da rede local só dá para testar com as duas máquinas no mesmo Wi-Fi.
 
 ## Por que a interface vai dentro do APK
 Servida pelo PC, ela ficaria presa ao endereço de cada PC e não teria os recursos nativos (tela acesa, orientação, leitura de QR, conexão com certificado fixado).
