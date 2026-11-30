@@ -72,7 +72,9 @@
   .cena-monitor { width: 9%; }
 }
 
-@media (prefers-reduced-motion: no-preference) and (min-height: 700px) {
+/* Computador (768 px ou mais de largura e 600 px de altura, o que cobre o notebook 1366x768):
+   a primeira tela fica fixa enquanto a rolagem avança. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 600px) {
   @supports (animation-timeline: view()) {
     .cena-rolagem { height: 240vh; }
     .cena-palco { position: sticky; top: 0; height: 100svh; }
@@ -84,10 +86,16 @@
     .cena-toque { animation: cena-aperta linear both; animation-timeline: --cena; animation-range: contain 46% contain 56%; }
   }
 }
-@media (prefers-reduced-motion: no-preference) and (min-height: 700px) and (max-width: 767px) {
-  @supports (animation-timeline: view()) {
-    .cena-rolagem { height: 170vh; }
-    .cena-camera { animation-name: cena-aproxima-celular; }
+/* Celular: a primeira tela é mais alta que a tela do aparelho (com as barras do Safari sobram uns 660 px),
+   então nada fica fixo. Os primeiros 440 px de rolagem da página guiam a câmera, os riscos e o toque. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+  @supports (animation-timeline: scroll()) {
+    .cena-camera { animation: cena-aproxima-celular linear both; animation-timeline: scroll(root); animation-range: 0px 440px; }
+    .passo-risco { transform: scaleX(0); animation: cena-risca linear both; animation-timeline: scroll(root); }
+    .passo-risco[data-n="1"] { animation-range: 40px 160px; }
+    .passo-risco[data-n="2"] { animation-range: 160px 260px; }
+    .passo-risco[data-n="3"] { animation-range: 260px 360px; }
+    .cena-toque { animation: cena-aperta linear both; animation-timeline: scroll(root); animation-range: 360px 440px; }
   }
 }
 @keyframes cena-aproxima { to { transform: scale(1.45); } }
