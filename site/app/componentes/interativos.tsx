@@ -50,6 +50,28 @@ export function BlocoCelular({ idioma, nota, linkExe }: { idioma: Idioma; nota: 
   );
 }
 
+/** Versão curta para a primeira tela do celular: compartilha se der, senão copia o link. */
+export function BotaoMandar({ idioma }: { idioma: Idioma }) {
+  const x = textosCelular[idioma];
+  const [copiado, setCopiado] = useState(false);
+  useEffect(() => {
+    if (!copiado) return;
+    const t = setTimeout(() => setCopiado(false), 2000);
+    return () => clearTimeout(t);
+  }, [copiado]);
+  const mandar = () => {
+    if (typeof navigator.share === "function") navigator.share({ url: location.href, title: "Glimpad" }).catch(() => {});
+    else navigator.clipboard.writeText(location.href).then(() => setCopiado(true));
+  };
+  return (
+    <button type="button" onClick={mandar} aria-live="polite"
+      className="inline-flex w-full items-center justify-center gap-2.5 rounded-md bg-primaria px-5 py-3.5 text-base font-semibold text-white transition-transform duration-150 active:scale-[0.97]">
+      {copiado ? <Check className="size-5" aria-hidden /> : <Share2 className="size-5" aria-hidden />}
+      {copiado ? (idioma === "pt" ? "Link copiado" : "Link copied") : x.mandar}
+    </button>
+  );
+}
+
 function CopiarLargo({ idioma, rotulo }: { idioma: Idioma; rotulo: string }) {
   const [copiado, setCopiado] = useState(false);
   useEffect(() => {
