@@ -34,6 +34,33 @@ Rode o instalador novo por cima. A configuração e os aparelhos pareados contin
 ## Ver e remover aparelhos
 A mesma página lista os aparelhos pareados, com a data do último uso. Remover um aparelho desconecta ele na hora; para voltar, é só parear de novo.`,
   },
+  android: {
+    resumo: "No Android, o Glimpad é um app próprio. Ele conversa com o PC sempre por conexão criptografada, pelo Wi-Fi de casa ou pelo Tailscale.",
+    md: `## O que precisa
+- Android 8 ou mais novo.
+- O PC com o Glimpad 1.0.8 ou mais novo. A versão 1.0.8 abre a conexão criptografada do Wi-Fi.
+- O celular no mesmo Wi-Fi do PC. Para usar fora de casa, o Tailscale no celular e no PC.
+
+## Baixar e instalar
+1. No celular, abra a [página de download](/download#android) e toque em **Baixar o app para Android**.
+2. Abra o arquivo baixado. O Android avisa que o navegador não pode instalar apps: toque em **Configurações**, ligue **Permitir desta fonte** e volte.
+3. Toque em **Instalar**. Se o Play Protect perguntar, toque em **Mais detalhes** e em **Instalar mesmo assim**. O app não está na Play Store, mas o código é aberto.
+
+Depois de instalar, dá para desligar de novo o **Permitir desta fonte**, nas configurações do navegador.
+
+## Parear pelo QR code
+1. No PC, abra pelo Menu Iniciar o atalho **Parear celular**.
+2. No app, toque em **Ler o QR code** e aponte para a tela do PC.
+3. Na primeira vez, o Android pede a câmera: toque em **Permitir**. A leitura é feita no próprio celular, e nenhuma imagem sai do aparelho.
+
+O QR code leva o endereço do PC, o código de 6 dígitos e a **impressão do certificado** do PC. Com ela, o app só aceita conversar com o seu PC.
+
+## Fora de casa, pelo Tailscale
+Pareado pelo QR, o app conecta pelo Wi-Fi de casa. Para usar fora de casa, pareie digitando o endereço do Tailscale do PC, que termina em \`.ts.net\`, e o código.
+
+## Tela acesa e deitado
+Com o app aberto, a tela não apaga. O painel aparece sempre na horizontal, como no iPhone.`,
+  },
   "virar-app": {
     resumo: "No iPhone, o painel vira um app de verdade: ícone na Tela de Início e tela cheia, sem a barra do Safari.",
     md: `## Adicionar à Tela de Início
