@@ -17,7 +17,7 @@ A ideia é responder em até 7 dias e publicar a correção antes de divulgar os
 - **Aparelhos:** a página `/parear` (só acessível pelo próprio PC) lista e remove aparelhos; um aparelho removido é desconectado na hora.
 - **Origem:** o servidor recusa WebSocket e chamadas de API vindas de páginas de outros sites.
 - **Comandos:** o celular manda só o nome de uma ação ou o id de um atalho; o que roda no PC vem sempre do `config.json`.
-- **Rede:** com `"acesso": "tailscale"`, o servidor escuta só no próprio PC e o celular entra pelo `tailscale serve` (HTTPS). No modo `rede-local`, use apenas em redes de confiança.
+- **Rede:** com `"acesso": "tailscale"`, o servidor escuta só no próprio PC e o celular entra pelo `tailscale serve` (HTTPS). No modo `rede-local`, o navegador conversa sem criptografia (o app avisa na tela): use apenas em redes de confiança. Nesse modo o PC também abre HTTPS na porta seguinte, com um certificado próprio gerado na primeira vez e guardado em `server/data/tls`; o app Android só confia nesse certificado, pela impressão SHA-256 que recebe no QR code.
 
 ## Fora do escopo
 
