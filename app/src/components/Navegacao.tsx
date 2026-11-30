@@ -1,8 +1,9 @@
-import { House, LayoutGrid, Monitor, Music, Wifi, WifiOff } from 'lucide-react'
+import { House, LayoutGrid, LockOpen, Monitor, Music, Wifi, WifiOff } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { cn } from '@/lib/utils'
 import { useConexao } from '@/lib/conexao'
 import { mola } from '@/lib/animacoes'
+import { semCriptografia } from '@/lib/seguranca'
 
 export type Tela = 'inicio' | 'apps' | 'pc' | 'musica'
 
@@ -42,6 +43,11 @@ export function Navegacao({ tela, mudar }: { tela: Tela; mudar: (t: Tela) => voi
         )
       })}
       <div className="flex-1" />
+      {semCriptografia() && (
+        <span className="mr-2 flex items-center gap-1 text-[11px] text-amber-300" title="Conexão sem criptografia. Use o Tailscale para proteger.">
+          <LockOpen className="size-3.5" aria-hidden /> sem criptografia
+        </span>
+      )}
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={online ? 'on' : 'off'}
