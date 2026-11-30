@@ -1,5 +1,6 @@
 // Servidor do Glimpad: entrega o app (PWA) e conversa com ele por WebSocket.
 import http from 'node:http';
+import https from 'node:https';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import express from 'express';
@@ -16,6 +17,10 @@ import QRCode from 'qrcode';
 import { spawn } from 'node:child_process';
 import { openSync, mkdirSync } from 'node:fs';
 import { executarAcao, abrirAtalho } from './acoes.js';
+import { certificadoDoPC, impressaoDoCertificado } from './tls.js';
+
+// HTTPS da rede local para o app Android (só no modo rede local). Preenchido ao iniciar.
+const tls = { porta: null, impressao: null };
 
 const app = express();
 app.disable('x-powered-by');
@@ -69,7 +74,9 @@ app.get('/parear', async (req, res) => {
   if (req.query.novo === '1') { gerarNovoCodigo(); return res.redirect('/parear'); }
   const { valor, expiraEm } = codigoAtual();
   const base = await enderecoParaCelular();
-  const link = base ? `${base}/?parear=${valor}` : null;
+  // O iPhone abre o link; o app Android lê também a porta HTTPS e a impressão do certificado.
+  const extraAndroid = tls.impressao ? `&tls=${tls.porta}&fp=${tls.impressao}` : '';
+  const link = base ? `${base}/?parear=${valor}${extraAndroid}` : null;
   const qr = link
     ? await QRCode.toString(link, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0b1120', light: '#ffffff' } })
     : '';
@@ -115,6 +122,7 @@ ${aviso}
     <p class="cod">${valor}</p>
     <p class="sub">Vale uma vez, por mais <span id="resta">5:00</span>. <a href="/parear?novo=1">Gerar outro</a> · <a href="/admin">Administração</a></p>
     ${link ? `<p class="link">${escapar(base)}</p>` : ''}
+    ${tls.impressao ? `<p class="sub" style="font-size:13px;margin-top:8px">App Android: conexão criptografada na porta ${tls.porta}, certificado <span data-impressao="${tls.impressao}">${tls.impressao.slice(0, 8)}…</span></p>` : ''}
   </div>
 </div>
 <ol>
@@ -267,14 +275,15 @@ if (existsSync(pastaApp)) {
 const servidor = http.createServer(app);
 const wss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 });
 
-servidor.on('upgrade', (req, socket, head) => {
+function aoPedirUpgrade(req, socket, head) {
   const url = new URL(req.url, 'http://x');
   if (url.pathname !== '/ws' || !mesmaOrigem(req)) {
     socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
     return socket.destroy();
   }
   wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
-});
+}
+servidor.on('upgrade', aoPedirUpgrade);
 
 const enviar = (ws, msg) => { if (ws.readyState === 1) ws.send(JSON.stringify(msg)); };
 const paraTodos = (msg) => {
@@ -363,5 +372,23 @@ servidor.listen(porta, endereco, () => {
     });
   }
   log(`Para parear o celular, abra no PC: http://localhost:${porta}/parear`);
+  if (!soTailscale) iniciarHttpsLocal(porta + 1);
   log(`Para editar atalhos e opções:      http://localhost:${porta}/admin\n`);
 });
+
+// HTTPS na rede local, na porta seguinte, para o app Android (que confia só neste certificado).
+async function iniciarHttpsLocal(portaTls) {
+  try {
+    const { key, cert } = await certificadoDoPC();
+    const seguro = https.createServer({ key, cert }, app);
+    seguro.on('upgrade', aoPedirUpgrade);
+    seguro.on('error', (e) => log(`[https] não consegui abrir a porta ${portaTls}: ${e.message}`));
+    seguro.listen(portaTls, '0.0.0.0', () => {
+      tls.porta = portaTls;
+      tls.impressao = impressaoDoCertificado(cert);
+      log(`[https] app Android: conexão criptografada na porta ${portaTls}`);
+    });
+  } catch (e) {
+    log(`[https] não consegui preparar o certificado: ${e.message}`);
+  }
+}
