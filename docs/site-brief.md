@@ -87,6 +87,12 @@ Regras gerais:
 3. No último traço, o botão correspondente no celular "aperta" com a mola do app (`toque`: escala 0,94), sincronizado com o fim do último traço.
 4. Trocar de aba no meio para tudo e começa a nova sem empilhar. Repetir a mesma aba não reanima.
 
+**Luz e rolagem (aprovado pelo João em 30/11/2026, rascunho em `.impeccable/mocks/cinema/primeira-tela.html`, quadros na página Início do Figma):**
+- **Luz:** atrás do celular há uma luz na parede e um reflexo na mesa, na cor da tarefa (música: roxo da capa; programa: azul do atalho; temperatura: laranja; suspender: quase apagada, e o monitor desliga). A troca é só de opacidade entre camadas já coloridas, 700 ms, ease-out forte. Sem `filter: blur` (o degradê radial já é suave). A tela do celular troca em 300 ms. Com "reduzir movimento" a troca continua, porque é só opacidade e ajuda a entender.
+- **Rolagem:** a primeira tela fica fixa por cerca de 1,4 altura de tela. Pela animação por rolagem do CSS (`animation-timeline`), a câmera aproxima do celular (só `transform`, mapeamento linear com a rolagem), os passos do "antes" são riscados em sequência, o botão do celular aperta (escala 0,94) e o "antes" dá lugar ao "Com o Glimpad". Isso substitui o risco em sequência ao trocar de aba: os riscos agora seguem a rolagem.
+- **Sem suporte ou com "reduzir movimento":** sem câmera e sem fixar a tela; os passos aparecem riscados e o "depois" visível. Suporte conferido em 30/11/2026: Safari 26 em diante e Chrome/Edge 115 em diante têm `animation-timeline: view()`; Safari 18 e anteriores e o Firefox (sem a opção ligada) caem no estado parado. No CSS, `animation-timeline` vem **depois** do atalho `animation`, senão é zerado. No Safari a animação por rolagem ainda pode não ser acelerada pela placa de vídeo: medir no iPhone.
+- **Celular:** a tela fica fixa por cerca de 0,7 altura de tela; a cena tem proporção 4:3 com o "antes" logo embaixo (sem sair de cena); a câmera aproxima só 1,3x; o botão principal é "Mandar o link para o PC" e as abas rolam para o lado.
+
 **Abaixo da dobra:** cada seção aparece uma vez ao entrar na tela (opacidade + sobe 8 px, 400 ms). Um container por entrada: os filhos não ganham stagger.
 
 **O que não se mexe, e por quê:**
@@ -120,16 +126,37 @@ Ainda em aberto:
 
 ## 8b. Design no Figma
 
-Arquivo: https://www.figma.com/design/2u9erhqGlaveXB7k8oApcP (páginas Fundamentos, Início, Outras páginas). O código só começa depois da aprovação do João no Figma.
+Arquivo: https://www.figma.com/design/2u9erhqGlaveXB7k8oApcP (páginas Fundamentos, Início, Outras páginas). **Desenho aprovado pelo João em 30/11/2026** (Início, Outras páginas e Movimento). O João pediu para ser avisado antes de o código realmente começar.
 
 Críticas da Impeccable na página Início (só revisão de design; o detector roda no código): 21/32 → 24/36 → **24/32 (75%, Bom)**, em `.impeccable/critique/`.
 
-Pendente para o polimento final (3ª crítica):
+Pendentes da 3ª crítica resolvidos em 30/11/2026 (só falta a foto real da cena):
+- Fatos do download e aviso do Windows num bloco só sob o botão; SHA-256 saiu da primeira tela (fica no /download). Paddings da comparação reduzidos: no 1366 ela termina em 648 px (guia de 650).
+- Celular: o "depois" (mini player) vem logo abaixo das abas.
+- Quatro telas em grade 2x2, miniaturas com 592 px de largura; "Política ›" removida das linhas.
+- Cena: o toque apertado é no botão de pausar. Passo 1 mostra o aviso do Windows em duas telas; passo 3 ganhou ilustração do Compartilhar > Adicionar à Tela de Início (também no celular). "Fechar" só esconde o guia; o download continua.
+
+Lista original (3ª crítica):
 - P2: juntar num bloco só, sob o botão, os fatos do download e o aviso do Windows; levar o SHA-256 da primeira tela para `/download`.
 - P2: no celular, mostrar o "depois" (mini player) já na primeira tela.
 - P3: miniaturas de Apps, PC e Música ilegíveis em "Quatro telas"; "Política ›" repetida 4 vezes na tabela de privacidade.
 - Toque apertado aparece no play numa tarefa de pausar; passo 3 sem apoio visual; ilustração do aviso do Windows mostra os dois botões juntos (no real são dois tempos); definir o que "Fechar" faz com o download.
 - Cena da primeira tela: imagem gerada no ChatGPT com a tela real encaixada (`.impeccable/mocks/cena/`, origem registrada); trocar pela foto real.
+
+**Outras páginas** (30/11/2026): Download, Docs (artigo de exemplo "Parear o celular"), Novidades, Privacidade, Segurança, Teste e 404, cada uma em 1440 e 390, mais os estados menu aberto, lista da documentação aberta e "Copiado". Crítica da Impeccable: 28/40 (70%, Bom). Corrigido depois dela:
+- No celular, Download e Teste trocam o botão de baixar por "Mandar o link para o PC" e "Copiar o link"; o `.exe` fica como link secundário.
+- Teste: o e-mail de erro só preenche a versão (Windows e celular ficam para o testador); botão "Copiar o texto" e endereço visível só nessa página; botão "Testei, funcionou"; as caixas não guardam nada.
+- Privacidade: uma tabela só, com a coluna "Vai para a internet?"; seção "Este site" (Cloudflare, GitHub, Tailscale); link para Segurança. Na Início, o título virou "O que vai para a internet".
+- Download: o SHA-256 é conferido por um comando que responde True ou False.
+- Menu do topo: "Privacidade e segurança". Rodapé do celular em duas colunas com linhas de 44 px.
+
+2ª crítica: 27/40 (rodada mais ampla, com estados e recortes da Início). Corrigido depois dela:
+- Privacidade: linha "Fora de casa, pelo Tailscale" (passa criptografado); "Sem cookies (só o de login da área de teste)". Na Início, a linha dos sensores cita o Tailscale.
+- Download: passo 4 "Firewall do Windows" (Node.js, Redes privadas, Permitir acesso) e ilustração do passo do navegador, em grade 2x2; conferência do hash foi para o fim, como opcional, com o caso "(1).exe"; no celular ela some; "grátis, open source, sem conta" junto da versão. **Conferir num Edge real** os textos "Manter" e "Mostrar mais > Manter mesmo assim" antes do código.
+- Consistência: hash sempre "impressão (hash)"; troca de idioma no rodapé como "Português · English"; sobretítulos repetidos removidos; rótulos de botão iguais no computador e no celular.
+- Contraste: `cor/texto-fraco` do site passou de `#64748b` para `#7c8aa0` (4,95:1 no card); o app continua com `#64748b`.
+- Segurança: a grade de 6 cards virou lista com ícones.
+- Docs: exemplo principal de endereço é o da rede local; Teste: o e-mail não preenche Windows nem celular (o navegador não distingue Windows 10 de 11 com segurança).
 
 ## 9. Rascunho do contrato de direção (Impeccable)
 

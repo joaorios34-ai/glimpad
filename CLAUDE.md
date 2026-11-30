@@ -67,7 +67,7 @@ Adaptado das diretrizes inspiradas em Andrej Karpathy (github.com/multica-ai/and
   - servidor: subir e testar a rota ou a mensagem do WebSocket.
 
 ## Situação atual (29/11/2026)
-- Funcionando em uso real pelo instalador 1.0.4 e pelo Tailscale (endereço `.ts.net` do próprio PC).
+- Funcionando em uso real pelo instalador 1.0.6 (já com o nome Glimpad, migrado da 1.0.4) e pelo Tailscale (endereço `.ts.net` do próprio PC).
 - Já pronto:
   - pareamento por QR;
   - `/admin` com edição de atalhos, botão de reiniciar o servidor e opção de orientação;
