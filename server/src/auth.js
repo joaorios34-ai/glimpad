@@ -9,10 +9,17 @@ import { pastaRaiz } from './config.js';
 const pastaDados = path.join(pastaRaiz, 'server', 'data');
 const arquivoDispositivos = path.join(pastaDados, 'dispositivos.json');
 export const VALIDADE_CODIGO_MS = 5 * 60_000;
+// O pareamento só vale enquanto a página /parear está aberta no PC (ela avisa a cada 2 segundos).
+const JANELA_MS = 5 * 60_000;
+// Erros de qualquer aparelho somados: no décimo, o código é descartado.
+export const MAX_ERROS_POR_CODIGO = 10;
 
 let dispositivos = lerDispositivos();
+let paginaVistaEm = 0; // última vez que a página /parear foi aberta ou avisou que segue aberta
+let errosNoCodigo = 0;
 let codigo = novoCodigo();
 const tentativas = new Map(); // ip -> { quantidade, desde }
+let codigosDescartados = 0; // para a página do PC avisar que houve tentativas erradas
 
 function lerDispositivos() {
   try {
@@ -30,6 +37,7 @@ function salvar() {
 }
 
 function novoCodigo() {
+  errosNoCodigo = 0;
   return { valor: String(randomInt(0, 1_000_000)).padStart(6, '0'), expiraEm: Date.now() + VALIDADE_CODIGO_MS };
 }
 
@@ -46,6 +54,18 @@ export function gerarNovoCodigo() {
   return codigo;
 }
 
+/** A página /parear está aberta no PC: libera o pareamento por mais alguns minutos. */
+export function paginaAberta() {
+  paginaVistaEm = Date.now();
+}
+
+/** Quantos códigos foram descartados por erros desde a última vez que a página perguntou. */
+export function descartesPorErro() {
+  const n = codigosDescartados;
+  codigosDescartados = 0;
+  return n;
+}
+
 export function podeTentar(ip) {
   const agora = Date.now();
   const t = tentativas.get(ip);
@@ -57,11 +77,20 @@ export function podeTentar(ip) {
   return t.quantidade <= 5;
 }
 
+/** Devolve { token } ou { erro: 'fechado' | 'errado' }. */
 export function parear(codigoDigitado, nome) {
+  if (Date.now() - paginaVistaEm > JANELA_MS) return { erro: 'fechado' };
   const atual = codigoAtual();
   const a = Buffer.from(String(codigoDigitado ?? '').padEnd(6, ' ').slice(0, 6));
   const b = Buffer.from(atual.valor);
-  if (!timingSafeEqual(a, b)) return null;
+  if (!timingSafeEqual(a, b)) {
+    errosNoCodigo += 1;
+    if (errosNoCodigo >= MAX_ERROS_POR_CODIGO) {
+      codigo = novoCodigo();
+      codigosDescartados += 1;
+    }
+    return { erro: 'errado' };
+  }
   const token = randomBytes(32).toString('hex');
   dispositivos.push({
     id: randomBytes(6).toString('hex'),
@@ -72,7 +101,7 @@ export function parear(codigoDigitado, nome) {
   });
   salvar();
   codigo = novoCodigo(); // cada código vale uma vez só
-  return token;
+  return { token };
 }
 
 /** Devolve o id do dispositivo dono do token, ou null. */

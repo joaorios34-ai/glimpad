@@ -6,7 +6,7 @@ import express from 'express';
 import { WebSocketServer } from 'ws';
 import { config, configPublica, aoMudarConfig, pastaRaiz, configEditavel, validarConfig, salvarConfig } from './config.js';
 import {
-  codigoAtual, gerarNovoCodigo, parear, podeTentar, autenticar,
+  codigoAtual, gerarNovoCodigo, parear, podeTentar, autenticar, paginaAberta, descartesPorErro,
   listarDispositivos, removerDispositivo,
 } from './auth.js';
 import { iniciarColeta, fotoDoPC } from './stats.js';
@@ -36,7 +36,8 @@ const ehLocal = (req) => !req.headers['x-forwarded-for'] && ehLoopback(req.socke
 const ipDe = (req) => {
   const direto = req.socket.remoteAddress || '?';
   if (ehLoopback(direto) && req.headers['x-forwarded-for']) {
-    return String(req.headers['x-forwarded-for']).split(',')[0].trim();
+    // O tailscale serve acrescenta o IP real no FIM; o começo pode ter vindo do próprio aparelho.
+    return String(req.headers['x-forwarded-for']).split(',').pop().trim();
   }
   return direto;
 };
@@ -67,6 +68,8 @@ const versaoPareamento = () => `${codigoAtual().valor}-${listarDispositivos().le
 app.get('/parear', async (req, res) => {
   if (!ehLocal(req)) return res.status(403).send('Abra esta página no próprio PC.');
   if (req.query.novo === '1') { gerarNovoCodigo(); return res.redirect('/parear'); }
+  paginaAberta();
+  const descartes = descartesPorErro();
   const { valor, expiraEm } = codigoAtual();
   const base = await enderecoParaCelular();
   const link = base ? `${base}/?parear=${valor}` : null;
@@ -75,6 +78,9 @@ app.get('/parear', async (req, res) => {
     : '';
   const aviso = config().acesso === 'tailscale' && estadoTailscale.ok === false
     ? `<div class="aviso"><strong>O celular ainda não consegue entrar pelo Tailscale.</strong><br>${escapar(estadoTailscale.mensagem)}${estadoTailscale.link ? `<br><a href="${escapar(estadoTailscale.link)}" target="_blank" rel="noopener">${escapar(estadoTailscale.link)}</a>` : ''}</div>`
+    : '';
+  const avisoErros = descartes > 0
+    ? `<div class="aviso"><strong>Alguém errou o código ${10 * descartes} vezes.</strong><br>Por segurança, ele foi trocado. Se não era você, confira a lista de aparelhos abaixo.</div>`
     : '';
   const linhas = listarDispositivos().map((d) => `
     <li><div><strong>${escapar(d.nome)}</strong><br><small>Pareado em ${dataCurta(d.criadoEm)} · último uso ${dataCurta(d.ultimoUso)}</small></div>
@@ -107,7 +113,7 @@ h2{font-size:15px;color:#94a3b8;font-weight:500;margin:40px 0 0}
 @media (max-width:620px){.topo{grid-template-columns:1fr;justify-items:center;text-align:center}}
 </style>
 <main>
-${aviso}
+${aviso}${avisoErros}
 <div class="topo">
   ${qr ? `<div class="qr" role="img" aria-label="QR code para parear">${qr}</div>` : `<div class="semqr">Não descobri o endereço do PC para o celular. Defina em <a href="/admin">Administração</a> &gt; Conexão.</div>`}
   <div>
@@ -154,6 +160,7 @@ document.querySelectorAll('button[data-id]').forEach((b) => b.addEventListener('
 
 app.get('/parear/estado', (req, res) => {
   if (!ehLocal(req)) return res.status(403).end();
+  paginaAberta(); // a página aberta pergunta a cada 2 segundos
   res.setHeader('Cache-Control', 'no-store');
   res.json({ versao: versaoPareamento(), dispositivos: listarDispositivos().length });
 });
@@ -235,7 +242,8 @@ function reiniciar() {
 app.post('/api/parear', (req, res) => {
   if (!mesmaOrigem(req)) return res.status(403).json({ erro: 'Origem não permitida.' });
   if (!podeTentar(ipDe(req))) return res.status(429).json({ erro: 'Muitas tentativas. Espere um minuto.' });
-  const token = parear(req.body?.codigo, req.body?.nome);
+  const { token, erro } = parear(req.body?.codigo, req.body?.nome);
+  if (erro === 'fechado') return res.status(403).json({ erro: 'Abra a página Parear celular no PC e tente de novo.' });
   if (!token) return res.status(401).json({ erro: 'Código errado ou vencido.' });
   log('[pareamento] novo aparelho pareado');
   logDetalhe(`[pareamento] nome: ${req.body?.nome || 'Celular'}`);

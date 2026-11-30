@@ -170,7 +170,7 @@ In a terminal on the PC, run \`tailscale serve --bg 3000\` (change 3000 to your 
 - Check that Glimpad is running: Start menu > **Glimpad > Iniciar o Glimpad** (start).
 
 ## The pairing code doesn't work
-It lasts 5 minutes and works once, with at most 5 tries per minute. Open **Parear celular** (pair phone) again to get a new one.
+It only works while the **Parear celular** (pair phone) page is open on the PC, for 5 minutes and once. After 10 wrong tries it is replaced for safety: use the code shown on the page.
 
 ## The player or volume don't show up
 The music has to be in an app that shows up in the Windows media controls. Errors go to **Pasta de logs** (logs folder) in the Start menu.
