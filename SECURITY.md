@@ -12,7 +12,7 @@ A ideia é responder em até 7 dias e publicar a correção antes de divulgar os
 
 ## Como o painel se protege
 
-- **Pareamento:** código de 6 dígitos que só aparece no próprio PC, vale 5 minutos e uma vez só; no máximo 5 tentativas por minuto por IP.
+- **Pareamento:** código de 6 dígitos que só aparece no próprio PC, vale 5 minutos e uma vez só, e só é aceito enquanto a página `/parear` está aberta no PC. No máximo 5 tentativas por minuto por IP e 10 erros por código, somando todos os aparelhos: no décimo erro o código é trocado e a página avisa.
 - **Tokens:** 256 bits aleatórios; o PC guarda só o hash SHA-256. O token vai na primeira mensagem do WebSocket, nunca na URL.
 - **Aparelhos:** a página `/parear` (só acessível pelo próprio PC) lista e remove aparelhos; um aparelho removido é desconectado na hora.
 - **Origem:** o servidor recusa WebSocket e chamadas de API vindas de páginas de outros sites.
