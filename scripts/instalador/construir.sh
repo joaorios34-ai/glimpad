@@ -48,5 +48,6 @@ fi
 echo "==> Gerando o instalador"
 mkdir -p "$RAIZ/dist"
 (cd "$AQUI" && makensis -V2 -DVERSAO="$VERSAO" -DSAIDA="$SAIDA" glimpad.nsi)
-sha256sum "$SAIDA" | tee "$SAIDA.sha256"
+# Só o nome do arquivo no .sha256, para quem baixar conferir com "sha256sum -c".
+(cd "$(dirname "$SAIDA")" && sha256sum "$(basename "$SAIDA")") | tee "$SAIDA.sha256"
 echo "==> Pronto: $SAIDA"
