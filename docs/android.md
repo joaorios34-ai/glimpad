@@ -33,4 +33,6 @@ Servida pelo PC, ela ficaria presa ao endereço de cada PC e não teria os recur
 
 ## Andamento
 - 30/11/2026: etapa 1 (HTTPS local no servidor) e etapa 2 (projeto Capacitor, plugin ConexaoSegura, pareamento pelo endereço do Tailscale e APK de teste no Actions, workflow `App Android`) prontas. Ainda não testado em aparelho ou emulador.
-- Falta: leitor de QR (para a rede local com certificado fixado), tela acesa e orientação no Android, assinatura de distribuição com a chave nos Secrets, site com o download.
+- Leitor de QR com jsQR (no próprio aparelho). O ML Kit do Google foi descartado porque manda diagnósticos e métricas de uso ao Google, contra a regra "sem telemetria".
+- Tela acesa pelo `FLAG_KEEP_SCREEN_ON` na MainActivity (sem plugin). Orientação: o app já desenha deitado quando o aparelho está em pé (`orientacao.tsx`), sem mudança.
+- Falta: assinatura de distribuição com a chave nos Secrets; site com o download e a câmera do Android na página Privacidade; teste no emulador.

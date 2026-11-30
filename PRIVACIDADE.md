@@ -20,7 +20,7 @@ Se você ligar `"capaEmAltaResolucao": true` no `config.json`, o PC manda **o no
 ## O que não fazemos
 
 - Não há analytics, rastreamento, anúncios ou relatório de erros automático.
-- O app não pede localização, contatos, câmera nem microfone.
+- O app não pede localização, contatos nem microfone. Só o app Android pede a câmera, e só para ler o QR code da página Parear celular: a leitura é feita no próprio aparelho, sem serviço do Google, e nenhuma imagem sai do celular.
 - Os logs do terminal não mostram nomes de músicas nem de aparelhos, a não ser que você ligue `"logDetalhado": true` para investigar um problema.
 
 ## Apagar tudo
