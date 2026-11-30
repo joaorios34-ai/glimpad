@@ -122,7 +122,7 @@ function Artigo({ idioma, slug, grupo, indice }: { idioma: Idioma; slug: string;
       )}
       <div className="mt-8 [&_h2]:mt-10 [&_h2:first-child]:mt-0 [&_li]:text-texto"><Markdown texto={artigo.md} /></div>
 
-      <nav className="mt-12 grid gap-3 sm:grid-cols-2" aria-label={`${x.anterior} / ${x.proximo}`}>
+      <nav className="mt-12 grid grid-cols-2 gap-3" aria-label={`${x.anterior} / ${x.proximo}`}>
         {anterior ? (
           <Link to={link(idioma, `/docs/${anterior.slug}`)} className="rounded-lg border border-borda px-[18px] py-3.5 hover:border-borda-forte">
             <span className="block text-sm text-texto-fraco">{x.anterior}</span>
