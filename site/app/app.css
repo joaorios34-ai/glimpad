@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Mesmo mundo do app (app/src/index.css), sempre escuro.
+   Diferença de propósito: o cinza fraco é mais claro para passar no contraste AA. */
+:root {
+  --radius: 1.1rem;
+  --fundo: #0b1120;
+  --card: #111a2e;
+  --borda: #1e293b;
+  --borda-forte: #334155;
+  --texto: #e2e8f0;
+  --texto-suave: #94a3b8;
+  --texto-fraco: #7c8aa0;
+  --primaria: #6366f1;
+  --primaria-forte: #4f46e5;
+  --primaria-clara: #a5b4fc;
+  --sucesso: #22c55e;
+  --saida: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Bricolage Grotesque (OFL, licença em /fontes), só pesos 600 a 700, com o eixo de tamanho óptico. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fontes/bricolage.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+@theme inline {
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-titulo: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, monospace;
+  --color-fundo: var(--fundo);
+  --color-card: var(--card);
+  --color-borda: var(--borda);
+  --color-borda-forte: var(--borda-forte);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-texto-fraco: var(--texto-fraco);
+  --color-primaria: var(--primaria);
+  --color-primaria-forte: var(--primaria-forte);
+  --color-primaria-clara: var(--primaria-clara);
+  --color-sucesso: var(--sucesso);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-sm: calc(var(--radius) - 8px);
+}
+
+@layer base {
+  * { @apply border-borda; }
+  html { color-scheme: dark; }
+  body {
+    @apply bg-fundo text-texto antialiased;
+    margin: 0;
+    font-family: var(--font-sans);
+    font-feature-settings: "tnum";
+  }
+  :focus-visible { outline: 2px solid var(--primaria-clara); outline-offset: 2px; }
+}
