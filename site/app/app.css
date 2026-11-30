@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/* Mesmo mundo do app (app/src/index.css), sempre escuro.
+   Diferença de propósito: o cinza fraco é mais claro para passar no contraste AA. */
+:root {
+  --radius: 1.1rem;
+  --fundo: #0b1120;
+  --card: #111a2e;
+  --borda: #1e293b;
+  --borda-forte: #334155;
+  --texto: #e2e8f0;
+  --texto-suave: #94a3b8;
+  --texto-fraco: #7c8aa0;
+  --primaria: #6366f1;
+  --primaria-forte: #4f46e5;
+  --primaria-clara: #a5b4fc;
+  --sucesso: #22c55e;
+  --saida: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Bricolage Grotesque (OFL, licença em /fontes), só pesos 600 a 700, com o eixo de tamanho óptico. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fontes/bricolage.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+@theme inline {
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-titulo: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, monospace;
+  --color-fundo: var(--fundo);
+  --color-card: var(--card);
+  --color-borda: var(--borda);
+  --color-borda-forte: var(--borda-forte);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-texto-fraco: var(--texto-fraco);
+  --color-primaria: var(--primaria);
+  --color-primaria-forte: var(--primaria-forte);
+  --color-primaria-clara: var(--primaria-clara);
+  --color-sucesso: var(--sucesso);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-sm: calc(var(--radius) - 8px);
+}
+
+/* ---------- Primeira tela: luz e rolagem (rascunho aprovado em .impeccable/mocks/cinema) ----------
+   A luz troca só por opacidade. A rolagem usa animation-timeline do próprio CSS (Chrome/Edge 115+, Safari 26+);
+   sem suporte, ou com "reduzir movimento", a página fica parada no estado final.
+   Atenção: animation-timeline vem DEPOIS do atalho animation, senão é zerado. */
+.cena-rolagem { view-timeline-name: --cena; }
+.cena-luz { opacity: 0; transition: opacity 700ms var(--saida); }
+.cena-luz[data-ativa="true"] { opacity: 1; }
+.cena-estado { opacity: 0; transition: opacity 300ms var(--saida); }
+.cena-estado[data-ativa="true"] { opacity: 1; }
+.cena-camera { transform-origin: 47% 53%; will-change: transform; }
+.passo-risco { transform: scaleX(1); transform-origin: left; }
+/* Recorte da foto (1672x941) igual ao do Figma no computador; no celular, recorte mais fechado no celular da foto. */
+.cena-quadro { aspect-ratio: 1032 / 361; }
+.cena-foto { width: 162.02%; left: -62.02%; top: -83.1%; }
+.cena-vidro, .cena-tela { transform: matrix(1, 0, -0.1005, 0.995, 0, 0); transform-origin: 0 0; }
+.cena-vidro { left: 17.15%; top: 11.91%; width: 59.3%; height: 82.27%; border-radius: 34px; }
+.cena-tela { left: 18.7%; top: 14.68%; width: 55.81%; height: 76.73%; border-radius: 28px; }
+.cena-monitor { width: 20%; }
+@media (max-width: 767px) {
+  .cena-quadro { aspect-ratio: 760 / 440; }
+  .cena-foto { width: 220%; left: -97.37%; top: -63.64%; }
+  .cena-vidro { left: 10.13%; top: 14.32%; width: 80.53%; height: 67.5%; border-radius: 20px; }
+  .cena-tela { left: 12.24%; top: 16.59%; width: 75.79%; height: 62.95%; border-radius: 16px; }
+  .cena-monitor { width: 9%; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 700px) {
+  @supports (animation-timeline: view()) {
+    .cena-rolagem { height: 240vh; }
+    .cena-palco { position: sticky; top: 0; height: 100svh; }
+    .cena-camera { animation: cena-aproxima linear both; animation-timeline: --cena; animation-range: contain 0% contain 85%; }
+    .passo-risco { transform: scaleX(0); animation: cena-risca linear both; animation-timeline: --cena; }
+    .passo-risco[data-n="1"] { animation-range: contain 10% contain 24%; }
+    .passo-risco[data-n="2"] { animation-range: contain 24% contain 36%; }
+    .passo-risco[data-n="3"] { animation-range: contain 36% contain 46%; }
+    .cena-toque { animation: cena-aperta linear both; animation-timeline: --cena; animation-range: contain 46% contain 56%; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 700px) and (max-width: 767px) {
+  @supports (animation-timeline: view()) {
+    .cena-rolagem { height: 170vh; }
+    .cena-camera { animation-name: cena-aproxima-celular; }
+  }
+}
+@keyframes cena-aproxima { to { transform: scale(1.45); } }
+@keyframes cena-aproxima-celular { to { transform: scale(1.3); } }
+@keyframes cena-risca { to { transform: scaleX(1); } }
+@keyframes cena-aperta { 50% { transform: scale(0.94); } }
+
+@layer base {
+  * { @apply border-borda; }
+  html { color-scheme: dark; }
+  body {
+    @apply bg-fundo text-texto antialiased;
+    margin: 0;
+    font-family: var(--font-sans);
+    font-feature-settings: "tnum";
+  }
+  :focus-visible { outline: 2px solid var(--primaria-clara); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li, figcaption { text-wrap: pretty; }
+}
