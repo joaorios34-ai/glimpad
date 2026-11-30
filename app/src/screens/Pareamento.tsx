@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { MonitorSmartphone } from 'lucide-react'
+import { LockOpen, MonitorSmartphone } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useConexao } from '@/lib/conexao'
+import { semCriptografia } from '@/lib/seguranca'
 
 export function Pareamento() {
   const { salvarToken } = useConexao()
@@ -65,6 +66,12 @@ export function Pareamento() {
           placeholder="000000"
         />
         {erro && <p role="alert" className="text-sm text-rose-400">{erro}</p>}
+        {semCriptografia() && (
+          <p className="flex gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-left text-xs text-amber-200">
+            <LockOpen className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            Esta conexão pelo Wi-Fi não é criptografada: alguém na mesma rede poderia ver o que passa. Para proteger, use o Tailscale.
+          </p>
+        )}
         <Button type="submit" disabled={codigo.length !== 6 || enviando} className="w-56">
           {enviando ? 'Pareando…' : 'Parear'}
         </Button>

@@ -169,7 +169,7 @@ Num terminal do PC, rode \`tailscale serve --bg 3000\` (troque 3000 pela sua por
 - Veja se o Glimpad está ligado: Menu Iniciar > **Glimpad > Iniciar o Glimpad**.
 
 ## O código de pareamento não funciona
-Ele vale 5 minutos e uma vez só, com no máximo 5 tentativas por minuto. Abra **Parear celular** de novo para gerar outro.
+Ele só vale com a página **Parear celular** aberta no PC, por 5 minutos e uma vez só. Depois de 10 erros, ele é trocado por segurança: use o código que aparece na página.
 
 ## Player ou volume não aparecem
 A música precisa estar num app que aparece no controle de mídia do Windows. Os erros ficam na **Pasta de logs**, no Menu Iniciar.

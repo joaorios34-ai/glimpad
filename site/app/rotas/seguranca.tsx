@@ -15,7 +15,7 @@ const t = {
     prazo: "A ideia é responder em até 7 dias e publicar a correção antes de divulgar os detalhes. Quem avisar recebe crédito nas novidades, se quiser.",
     protege: "Como o Glimpad se protege",
     itens: [
-      [QrCode, "Pareamento", "Código de 6 dígitos que só aparece no próprio PC. Vale 5 minutos e uma vez só, com no máximo 5 tentativas por minuto."],
+      [QrCode, "Pareamento", "Código de 6 dígitos que só aparece no próprio PC e só vale com a página Parear celular aberta. Vale 5 minutos e uma vez só; com 10 erros, o código é trocado."],
       [Lock, "Chave do celular", "256 bits aleatórios. O PC guarda só uma impressão (hash SHA-256) dela, e a chave nunca vai no endereço da página."],
       [Smartphone, "Aparelhos", "A lista de aparelhos só abre no próprio PC. Um aparelho removido é desconectado na hora."],
       [Globe, "Origem", "O PC recusa conexões vindas de páginas de outros sites."],
@@ -37,7 +37,7 @@ const t = {
     prazo: "The goal is to reply within 7 days and publish the fix before disclosing the details. Reporters get credit in What's new, if they want.",
     protege: "How Glimpad protects itself",
     itens: [
-      [QrCode, "Pairing", "A 6-digit code that only appears on the PC itself. It lasts 5 minutes and works once, with at most 5 tries per minute."],
+      [QrCode, "Pairing", "A 6-digit code that only appears on the PC itself and only works while the Pair phone page is open. It lasts 5 minutes and works once; after 10 wrong tries, the code is replaced."],
       [Lock, "Phone key", "256 random bits. The PC stores only a fingerprint (SHA-256 hash) of it, and the key never goes in the page address."],
       [Smartphone, "Devices", "The device list only opens on the PC itself. A removed device is disconnected right away."],
       [Globe, "Origin", "The PC refuses connections coming from pages on other sites."],

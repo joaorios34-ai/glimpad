@@ -21,7 +21,7 @@ Um painel no estilo PhoneBox para controlar e acompanhar o PC pelo celular:
   - `configPublica()` é o que o celular vê, sem caminhos do PC.
   - `configEditavel`, `validarConfig` e `salvarConfig` servem o `/admin`; o salvamento é atômico e guarda um `.bak`.
 - **`server/src/auth.js`**: pareamento.
-  - O código vale 5 minutos e uma vez só, com no máximo 5 tentativas por minuto.
+  - O código vale 5 minutos e uma vez só, e só com a página `/parear` aberta no PC. No máximo 5 tentativas por minuto por IP e 10 erros por código (somando todos): no décimo, o código é trocado e a página avisa.
   - O PC guarda só o SHA-256 do token. `autenticar()` devolve o id do aparelho.
 - **`server/src/index.js`**: rotas e WebSocket.
   - O token vai na **primeira mensagem** `{tipo:'auth'}`, nunca na URL.
