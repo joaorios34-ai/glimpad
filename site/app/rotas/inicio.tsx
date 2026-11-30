@@ -18,7 +18,6 @@ const t = {
   pt: {
     meta: "Glimpad: o painel do seu PC no celular",
     descricao: "Controle e acompanhe o PC pelo iPhone deitado ao lado do monitor. Grátis, open source, sem conta e sem nuvem.",
-    telasRotulo: "O painel",
     telasTitulo: "Quatro telas, tudo o que você usa no dia a dia.",
     telasTexto: "O celular fica deitado ao lado do monitor, com a tela sempre acesa e sem deixar marcas.",
     telas: [
@@ -28,7 +27,6 @@ const t = {
       ["musica", "Música", "Capa, controles e volume de qualquer app de música do Windows."],
     ],
     exemplo: "Exemplo · dados de demonstração",
-    instalarRotulo: "Começar",
     instalarTitulo: "Três passos e o celular vira o painel do seu PC.",
     instalarTexto: "Uns cinco minutos do download ao primeiro toque.",
     passos: [
@@ -43,7 +41,6 @@ const t = {
     baixar: "Baixar para Windows",
     guia: "Guia completo na documentação →",
     fora: "Fora de casa? Use o Tailscale →",
-    privRotulo: "Privacidade",
     privTitulo: "O que vai para a internet: praticamente nada.",
     privTexto: "Sem conta, sem nuvem, sem telemetria. O painel conversa só com os celulares que você parear.",
     linhas: [
@@ -55,7 +52,6 @@ const t = {
     ],
     capa: ["Capa em alta resolução", "Opcional e desligada: busca a capa no iTunes se você ligar", "nome da música → Apple"],
     politica: "Política de privacidade completa →",
-    abertoRotulo: "Open source",
     abertoTitulo: "Grátis e com o código aberto.",
     abertoTexto: "Licença MIT. Você pode ler cada linha, conferir o que o painel faz e ajudar a melhorar.",
     colunas: [
@@ -71,7 +67,6 @@ const t = {
   en: {
     meta: "Glimpad: your PC's panel on your phone",
     descricao: "Control and monitor your PC from an iPhone lying next to the monitor. Free, open source, no account and no cloud.",
-    telasRotulo: "The panel",
     telasTitulo: "Four screens, everything you use every day.",
     telasTexto: "The phone lies next to the monitor, with the screen always on and without burn-in.",
     telas: [
@@ -81,7 +76,6 @@ const t = {
       ["musica", "Music", "Cover, controls and volume for any music app on Windows."],
     ],
     exemplo: "Example · demo data",
-    instalarRotulo: "Get started",
     instalarTitulo: "Three steps and your phone becomes your PC's panel.",
     instalarTexto: "About five minutes from download to the first tap.",
     passos: [
@@ -96,7 +90,6 @@ const t = {
     baixar: "Download for Windows",
     guia: "Full guide in the docs →",
     fora: "Away from home? Use Tailscale →",
-    privRotulo: "Privacy",
     privTitulo: "What goes to the internet: almost nothing.",
     privTexto: "No account, no cloud, no telemetry. The panel only talks to the phones you pair.",
     linhas: [
@@ -108,7 +101,6 @@ const t = {
     ],
     capa: ["High-resolution cover art", "Optional and off: fetches the cover from iTunes if you turn it on", "song name → Apple"],
     politica: "Full privacy policy →",
-    abertoRotulo: "Open source",
     abertoTitulo: "Free and open source.",
     abertoTexto: "MIT license. You can read every line, check what the panel does and help improve it.",
     colunas: [
@@ -128,11 +120,10 @@ export function meta({ location }: Route.MetaArgs) {
   return [{ title: x.meta }, { name: "description", content: x.descricao }];
 }
 
-function Cabecalho({ rotulo, titulo, texto }: { rotulo: string; titulo: string; texto: string }) {
+function Cabecalho({ titulo, texto }: { titulo: string; texto: string }) {
   return (
     <div className="max-w-[1100px]">
-      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-primaria-clara">{rotulo}</p>
-      <h2 className="mt-3 font-titulo text-[30px] font-bold leading-[1.1] md:text-[44px] md:leading-[1.06]">{titulo}</h2>
+      <h2 className="font-titulo text-[30px] font-bold leading-[1.1] md:text-[44px] md:leading-[1.06]">{titulo}</h2>
       <p className="mt-3 max-w-[760px] text-base text-texto-suave md:text-[19px] md:leading-[1.5]">{texto}</p>
     </div>
   );
@@ -148,7 +139,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
 
       <section className="py-14 md:py-20">
         <Conteudo>
-          <Cabecalho rotulo={x.telasRotulo} titulo={x.telasTitulo} texto={x.telasTexto} />
+          <Cabecalho titulo={x.telasTitulo} texto={x.telasTexto} />
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             {x.telas.map(([arquivo, nome, texto]) => (
               <figure key={arquivo} className="rounded-lg border border-borda bg-card p-4 md:p-6">
@@ -166,11 +157,11 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
 
       <section className="py-14 md:py-20">
         <Conteudo>
-          <Cabecalho rotulo={x.instalarRotulo} titulo={x.instalarTitulo} texto={x.instalarTexto} />
+          <Cabecalho titulo={x.instalarTitulo} texto={x.instalarTexto} />
           <ol className="mt-8 grid gap-4 md:grid-cols-3">
             {x.passos.map(([titulo, texto], i) => (
               <li key={titulo} className="flex flex-col gap-3 rounded-lg border border-borda bg-card p-5 md:p-6">
-                <span className={`grid size-11 place-items-center rounded-full border text-lg font-semibold ${i === 0 ? "border-primaria bg-primaria text-white" : "border-borda-forte"}`}>{i + 1}</span>
+                <span className={`grid size-11 place-items-center rounded-full border text-lg font-semibold ${i === 0 ? "border-primaria-forte bg-primaria-forte text-white" : "border-borda-forte"}`}>{i + 1}</span>
                 <h3 className="font-titulo text-[26px] font-semibold leading-tight">{titulo}</h3>
                 <p className="text-texto-suave">{texto}</p>
                 {i === 0 && <AvisoWindows idioma={idioma} nome={loaderData.nome} nota={x.passo1Nota} />}
@@ -193,7 +184,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
 
       <section className="py-14 md:py-20">
         <Conteudo>
-          <Cabecalho rotulo={x.privRotulo} titulo={x.privTitulo} texto={x.privTexto} />
+          <Cabecalho titulo={x.privTitulo} texto={x.privTexto} />
           <div className="mt-8 overflow-hidden rounded-lg border border-borda bg-card p-2 md:p-7">
             {x.linhas.map(([dado, detalhe, resposta], i) => (
               <div key={dado} className={`flex items-center gap-4 px-3 py-4 md:px-0 ${i ? "border-t border-borda" : ""}`}>
@@ -204,7 +195,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
                 <span className="shrink-0 text-sm font-semibold text-texto-suave md:text-base">{resposta}</span>
               </div>
             ))}
-            <div className="mt-2 flex flex-col gap-1 rounded-md border border-primaria bg-primaria/12 px-4 py-4 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-1 border-t border-borda bg-primaria/12 px-3 py-4 md:-mx-7 md:-mb-7 md:flex-row md:items-center md:justify-between md:px-7">
               <div>
                 <p className="font-medium">{x.capa[0]}</p>
                 <p className="text-sm text-texto-suave">{x.capa[1]}</p>
@@ -218,7 +209,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
 
       <section className="py-14 md:py-20">
         <Conteudo>
-          <Cabecalho rotulo={x.abertoRotulo} titulo={x.abertoTitulo} texto={x.abertoTexto} />
+          <Cabecalho titulo={x.abertoTitulo} texto={x.abertoTexto} />
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {x.colunas.map(([titulo, texto, rotulo, para]) => (
               <div key={titulo} className="rounded-lg border border-borda p-5">
@@ -237,7 +228,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
         <Conteudo className="flex flex-col items-center text-center">
           <h2 className="max-w-[900px] font-titulo text-[30px] font-bold leading-[1.1] md:text-[44px]">{x.fimTitulo}</h2>
           <div className="mt-6 hidden md:block"><Botao para={loaderData.url} icone={<Download className="size-5" aria-hidden />}>{x.baixar}</Botao></div>
-          <div className="mt-6 w-full text-left md:hidden"><BlocoCelular idioma={idioma} nota={x.notaCelular} linkExe={loaderData.url} /></div>
+          <div className="mt-6 w-full text-left md:hidden"><BlocoCelular idioma={idioma} nota={x.notaCelular} linkExe={loaderData.url} solto /></div>
           <p className="mt-4 text-sm text-texto-suave">{x.fimFatos}</p>
           <p className="mt-1 hidden text-sm text-texto-fraco md:block">{x.fimAviso}</p>
         </Conteudo>

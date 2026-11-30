@@ -13,7 +13,7 @@ const t = {
     abertura: " o Glimpad não tem servidor nosso, não tem conta e não tem telemetria. Ele roda inteiro no seu PC e conversa só com os celulares que você parear.",
     tabelaTitulo: "O que fica guardado e o que sai do PC",
     colunas: ["Dado", "Onde fica", "Vai para a internet?"],
-    prefixoCelular: "Vai para a internet: ",
+    legendaCelular: "Em cada linha: o dado, onde ele fica e, em negrito, se vai para a internet.",
     linhas: [
       { dado: "Configurações e atalhos", onde: "Só no seu PC", internet: "Não" },
       { dado: "Aparelhos pareados", onde: "Só no seu PC, com uma impressão da chave (hash), nunca a chave", internet: "Não" },
@@ -51,7 +51,7 @@ const t = {
     abertura: " Glimpad has no server of ours, no account and no telemetry. It runs entirely on your PC and only talks to the phones you pair.",
     tabelaTitulo: "What is stored and what leaves the PC",
     colunas: ["Data", "Where it lives", "Goes to the internet?"],
-    prefixoCelular: "Goes to the internet: ",
+    legendaCelular: "On each line: the data, where it lives and, in bold, whether it goes to the internet.",
     linhas: [
       { dado: "Settings and shortcuts", onde: "Only on your PC", internet: "No" },
       { dado: "Paired devices", onde: "Only on your PC, with a fingerprint of the key (hash), never the key", internet: "No" },
@@ -100,6 +100,7 @@ export default function Privacidade() {
       <p className="mt-3 text-[19px] leading-[1.5] text-texto-suave"><strong className="font-normal text-texto">{x.curta}</strong>{x.abertura}</p>
 
       <h2 className="mt-10 font-titulo text-xl font-semibold">{x.tabelaTitulo}</h2>
+      <p className="mt-2 text-sm text-texto-fraco md:hidden">{x.legendaCelular}</p>
       <div className="mt-4 overflow-hidden rounded-lg border border-borda bg-card" role="table">
         <div role="row" className="hidden gap-5 px-[22px] py-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-texto-fraco md:grid md:grid-cols-[250px_250px_1fr]">
           {x.colunas.map((c) => <span role="columnheader" key={c}>{c}</span>)}
@@ -109,9 +110,7 @@ export default function Privacidade() {
             <span role="cell" className="font-semibold text-texto md:font-normal">{l.dado}</span>
             <span role="cell" className="text-texto-suave">{l.onde}</span>
             <span role="cell" className={`font-semibold ${l.excecao ? "text-primaria-clara" : "text-texto"}`}>
-              <span className="md:hidden">{x.prefixoCelular}</span>
-              <span className="md:hidden">{l.internet.charAt(0).toLowerCase() + l.internet.slice(1)}</span>
-              <span className="hidden md:inline">{l.internet}</span>
+              {l.internet}
             </span>
           </div>
         ))}

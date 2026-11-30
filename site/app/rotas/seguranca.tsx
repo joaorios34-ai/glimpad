@@ -67,7 +67,7 @@ export default function Seguranca() {
 
       <div className="mt-8 rounded-lg border border-primaria bg-card p-6 md:px-7">
         <p className="text-xs font-semibold uppercase tracking-[0.08em] text-primaria-clara">{x.falha}</p>
-        <p className="mt-3 text-texto">{x.falhaTexto}</p>
+        <p className="mt-3 max-w-[75ch] text-texto">{x.falhaTexto}</p>
         <Botao para={`${GITHUB}/security/advisories/new`} icone={<ShieldCheck className="size-5" aria-hidden />} className="mt-4 w-full md:w-auto">{x.botao}</Botao>
         <p className="mt-4 text-sm text-texto-fraco">{x.prazo}</p>
       </div>

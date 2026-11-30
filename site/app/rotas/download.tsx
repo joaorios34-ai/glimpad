@@ -204,7 +204,7 @@ export default function Download({ loaderData }: Route.ComponentProps) {
       {exe && v.sha256 && (
         <section className="mt-10 hidden rounded-lg border border-borda bg-card px-8 py-7 md:block">
           <h2 className="font-titulo text-xl font-semibold">{x.conferir}</h2>
-          <p className="mt-2 text-texto-suave">{x.conferirTexto}</p>
+          <p className="mt-2 max-w-[68ch] text-texto-suave">{x.conferirTexto}</p>
           <CaixaCodigo texto={comando} idioma={idioma}>{comando}</CaixaCodigo>
           <div className="mt-3 flex items-center gap-3">
             <span className="shrink-0 text-sm text-texto-fraco">{x.shaPublicado}</span>
@@ -219,7 +219,7 @@ export default function Download({ loaderData }: Route.ComponentProps) {
 
 function CaixaCodigo({ texto, idioma, discreta, children }: { texto: string; idioma: Idioma; discreta?: boolean; children: ReactNode }) {
   return (
-    <div className={`flex w-full items-center gap-4 rounded-sm border border-borda bg-fundo px-4 py-2.5 ${discreta ? "" : "mt-4"}`}>
+    <div className={`flex w-full items-center gap-4 rounded-sm bg-fundo px-4 py-2.5 ${discreta ? "" : "mt-4"}`}>
       <code className={`min-w-0 flex-1 break-all font-mono text-[13px] ${discreta ? "text-texto-suave" : "text-texto"}`}>{children}</code>
       <Copiar texto={texto} idioma={idioma} />
     </div>

@@ -11,7 +11,7 @@ type BotaoProps = {
 } & Omit<ComponentProps<"a">, "href" | "className" | "children">;
 
 const estilos = {
-  primario: "bg-primaria text-white hover:bg-primaria-forte",
+  primario: "bg-primaria-forte text-white hover:bg-[#4338ca]",
   secundario: "border border-borda-forte bg-card text-texto hover:border-texto-fraco",
 };
 

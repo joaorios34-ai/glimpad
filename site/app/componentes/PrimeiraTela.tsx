@@ -60,7 +60,7 @@ const t = {
 
 // Cor da luz atrás do celular, por tarefa.
 const luzes: Record<Tarefa, string> = {
-  musica: "radial-gradient(closest-side, #7c3aedcc, transparent)",
+  musica: "radial-gradient(closest-side, #db2777b0, transparent)",
   programa: "radial-gradient(closest-side, #0369a1d0, transparent)",
   temperatura: "radial-gradient(closest-side, #c2410cc0, transparent)",
   suspender: "radial-gradient(closest-side, #1e293b55, transparent)",
@@ -153,7 +153,7 @@ function Cena({ idioma, tarefa }: { idioma: Idioma; tarefa: Tarefa }) {
           <TelaDoPainel tarefa={tarefa} idioma={idioma} />
         </div>
       </div>
-      <p className="absolute bottom-2 left-2 rounded-full border border-borda-forte bg-fundo/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-texto-suave md:text-[11px]">{x.exemplo}</p>
+      <p className="absolute bottom-2 left-2 rounded-full border border-borda-forte bg-fundo/80 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-texto-suave">{x.exemplo}</p>
     </div>
   );
 }
@@ -169,7 +169,7 @@ function TelaDoPainel({ tarefa, idioma }: { tarefa: Tarefa; idioma: Idioma }) {
       </div>
       <div className="relative mt-[2.5cqw] flex-1">
         <div className="cena-estado absolute inset-0 flex items-center gap-[3cqw]" data-ativa={tarefa === "musica"}>
-          <div className="aspect-square h-full rounded-[2cqw] bg-gradient-to-br from-[#7c3aed] to-[#6366f1]" />
+          <div className="aspect-square h-full rounded-[2cqw] bg-gradient-to-br from-[#be185d] to-[#f97316]" />
           <div className="min-w-0 flex-1">
             <p className="text-[4cqw] font-semibold leading-tight">Lo-fi para estudar</p>
             <p className="text-[2.6cqw] text-texto-suave">{x.playlist}</p>
@@ -179,7 +179,7 @@ function TelaDoPainel({ tarefa, idioma }: { tarefa: Tarefa; idioma: Idioma }) {
         </div>
         <div className="cena-estado absolute inset-0 flex flex-col items-center justify-center gap-[2cqw]" data-ativa={tarefa === "suspender"}>
           <p className="text-[4cqw] font-semibold">{x.suspender}</p>
-          <span className="cena-toque rounded-[2cqw] bg-primaria px-[4cqw] py-[1.6cqw] text-[3cqw] font-semibold">{x.confirmar}</span>
+          <span className="cena-toque rounded-[2cqw] bg-primaria-forte px-[4cqw] py-[1.6cqw] text-[3cqw] font-semibold">{x.confirmar}</span>
         </div>
         <div className="cena-estado absolute inset-0 grid grid-cols-4 gap-[1.6cqw]" data-ativa={tarefa === "programa"}>
           {["#0369a1", "#c2410c", "#7e22ce", "#15803d", "#0f766e", "#1e293b", "#6366f1", "#334155"].map((c, i) => (

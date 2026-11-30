@@ -21,7 +21,7 @@ export async function loader() {
 
 const t = {
   pt: {
-    selo: "Área de teste · só para convidados",
+    selo: "Área de teste, só para convidados.",
     titulo: "Obrigado por testar o Glimpad",
     abertura: "Você foi convidado para usar antes de todo mundo e contar o que deu errado. Leva uns 15 minutos.",
     versao: "Versão",
@@ -55,7 +55,7 @@ const t = {
     corpoOk: (itens: string[]) => `Testei e funcionou:\n${itens.map((i) => `- ${i}`).join("\n") || "- (nada marcado)"}\n\nWindows (10 ou 11): \nCelular: \n`,
   },
   en: {
-    selo: "Test area · invite only",
+    selo: "Test area, invite only.",
     titulo: "Thanks for testing Glimpad",
     abertura: "You were invited to use it before everyone else and tell us what went wrong. It takes about 15 minutes.",
     versao: "Version",
@@ -108,11 +108,9 @@ export default function Teste({ loaderData }: Route.ComponentProps) {
 
   return (
     <Coluna>
-      <p className="inline-flex items-center gap-2 rounded-full border border-borda-forte px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-texto-suave">
-        <Lock className="size-3.5" aria-hidden /> {x.selo}
-      </p>
-      <div className="mt-4"><Titulo>{x.titulo}</Titulo></div>
+      <Titulo>{x.titulo}</Titulo>
       <p className="mt-3 text-[19px] leading-[1.5] text-texto-suave">{x.abertura}</p>
+      <p className="mt-3 flex items-center gap-2 text-sm text-texto-suave"><Lock className="size-3.5" aria-hidden /> {x.selo}</p>
 
       <div className="mt-8 rounded-lg border border-borda bg-card px-5 py-6 md:px-7">
         <p className="font-titulo text-[30px] font-bold leading-none">{x.versao} {numero}</p>
@@ -134,7 +132,7 @@ export default function Teste({ loaderData }: Route.ComponentProps) {
             <label className="flex cursor-pointer gap-3.5 px-5 py-4 md:px-[22px]">
               <input type="checkbox" className="peer sr-only" checked={marcados[i]}
                 onChange={(e) => setMarcados((m) => m.map((v, k) => (k === i ? e.target.checked : v)))} />
-              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-[6px] border border-borda-forte peer-checked:border-primaria peer-checked:bg-primaria peer-focus-visible:outline-2 peer-focus-visible:outline-primaria-clara" aria-hidden>
+              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-[6px] border border-borda-forte peer-checked:border-primaria-forte peer-checked:bg-primaria-forte peer-focus-visible:outline-2 peer-focus-visible:outline-primaria-clara" aria-hidden>
                 {marcados[i] && <Check className="size-3.5 text-white" />}
               </span>
               <span>

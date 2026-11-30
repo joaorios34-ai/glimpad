@@ -28,18 +28,19 @@ const textosCelular = {
 } as const;
 
 /** No celular, no lugar do botão de baixar: mandar o link para o PC. */
-export function BlocoCelular({ idioma, nota, linkExe }: { idioma: Idioma; nota: ReactNode; linkExe: string }) {
+/** Dentro de um cartão, sem moldura própria (só uma linha em cima); "solto" quando fica sozinho na página. */
+export function BlocoCelular({ idioma, nota, linkExe, solto = false }: { idioma: Idioma; nota: ReactNode; linkExe: string; solto?: boolean }) {
   const x = textosCelular[idioma];
   const [podeCompartilhar, setPode] = useState(false);
   useEffect(() => setPode(typeof navigator.share === "function"), []);
   return (
-    <div className="rounded-md border border-borda bg-fundo p-4">
+    <div className={solto ? "rounded-md border border-borda bg-card p-4" : "border-t border-borda pt-4"}>
       <p className="flex items-center gap-2 font-medium text-texto"><Monitor className="size-[18px]" aria-hidden /> {x.titulo}</p>
       <p className="mt-2 text-sm text-texto-suave">{nota}</p>
       <div className="mt-3 flex flex-col gap-2.5">
         {podeCompartilhar && (
           <button type="button" onClick={() => navigator.share({ url: location.href, title: "Glimpad" }).catch(() => {})}
-            className="inline-flex items-center justify-center gap-2.5 rounded-md bg-primaria px-5 py-3.5 text-[17px] font-semibold text-white transition-transform duration-150 active:scale-[0.97]">
+            className="inline-flex items-center justify-center gap-2.5 rounded-md bg-primaria-forte px-5 py-3.5 text-[17px] font-semibold text-white transition-transform duration-150 active:scale-[0.97]">
             <Share2 className="size-5" aria-hidden /> {x.mandar}
           </button>
         )}
@@ -65,7 +66,7 @@ export function BotaoMandar({ idioma }: { idioma: Idioma }) {
   };
   return (
     <button type="button" onClick={mandar} aria-live="polite"
-      className="inline-flex w-full items-center justify-center gap-2.5 rounded-md bg-primaria px-5 py-3.5 text-base font-semibold text-white transition-transform duration-150 active:scale-[0.97]">
+      className="inline-flex w-full items-center justify-center gap-2.5 rounded-md bg-primaria-forte px-5 py-3.5 text-base font-semibold text-white transition-transform duration-150 active:scale-[0.97]">
       {copiado ? <Check className="size-5" aria-hidden /> : <Share2 className="size-5" aria-hidden />}
       {copiado ? (idioma === "pt" ? "Link copiado" : "Link copied") : x.mandar}
     </button>
