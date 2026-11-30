@@ -12,7 +12,7 @@ import {
 } from './auth.js';
 import { iniciarColeta, fotoDoPC } from './stats.js';
 import { iniciarHelperMidia, pararHelperMidia, aoMudarMidia, estadoAtual, comandoMidia } from './midia.js';
-import { enderecoParaCelular, garantirTailscaleServe, estadoTailscale } from './endereco.js';
+import { enderecoParaCelular, garantirTailscaleServe, estadoTailscale, ipDaRedeLocal } from './endereco.js';
 import QRCode from 'qrcode';
 import { spawn } from 'node:child_process';
 import { openSync, mkdirSync } from 'node:fs';
@@ -78,7 +78,9 @@ app.get('/parear', async (req, res) => {
   const { valor, expiraEm } = codigoAtual();
   const base = await enderecoParaCelular();
   // O iPhone abre o link; o app Android lê também a porta HTTPS e a impressão do certificado.
-  const extraAndroid = tls.impressao ? `&tls=${tls.porta}&fp=${tls.impressao}` : '';
+  // No modo Tailscale o endereço principal é o .ts.net; "lan" diz ao app Android o IP do Wi-Fi.
+  const ipLan = ipDaRedeLocal();
+  const extraAndroid = tls.impressao ? `&tls=${tls.porta}&fp=${tls.impressao}${ipLan ? `&lan=${ipLan}` : ''}` : '';
   const link = base ? `${base}/?parear=${valor}${extraAndroid}` : null;
   const qr = link
     ? await QRCode.toString(link, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0b1120', light: '#ffffff' } })
@@ -380,7 +382,8 @@ servidor.listen(porta, endereco, () => {
     });
   }
   log(`Para parear o celular, abra no PC: http://localhost:${porta}/parear`);
-  if (!soTailscale) iniciarHttpsLocal(porta + 1);
+  // Nos dois modos: a porta criptografada da rede local só atende o app Android (certificado fixado + pareamento).
+  iniciarHttpsLocal(porta + 1);
   log(`Para editar atalhos e opções:      http://localhost:${porta}/admin\n`);
 });
 
