@@ -1,0 +1,34 @@
+name: App Android
+
+# Gera o APK de teste (assinado com a chave de depuração do próprio Android).
+# A versão assinada para distribuir entra depois, com a chave guardada só nos Secrets.
+on:
+  push:
+    branches: [android]
+    paths: ["app/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Compila o APK de teste
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+        working-directory: app
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: app/android
+      - uses: actions/upload-artifact@v7
+        with:
+          name: glimpad-android-teste
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14

@@ -3,10 +3,13 @@ import { LockOpen, MonitorSmartphone } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useConexao } from '@/lib/conexao'
 import { semCriptografia } from '@/lib/seguranca'
+import { ehAppAndroid, lerLinkDoQR, lerServidor, postNativo, salvarServidor, type Servidor } from '@/lib/nativo'
 
 export function Pareamento() {
   const { salvarToken } = useConexao()
   const [codigo, setCodigo] = useState('')
+  // App Android: endereço do PC pelo Tailscale (https://...ts.net). A rede local entra pelo QR code.
+  const [endereco, setEndereco] = useState(() => lerServidor()?.base ?? '')
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
 
@@ -29,6 +32,15 @@ export function Pareamento() {
     setErro('')
     setEnviando(true)
     try {
+      if (ehAppAndroid) {
+        const s = servidorDigitado(endereco)
+        if (!s) throw new Error('Use o endereço do Tailscale, que começa com https:// e termina em .ts.net.')
+        const r = await postNativo(s, '/api/parear', { codigo, nome: 'Android' })
+        if (!r.ok) throw new Error(String(r.json.erro || 'Não deu certo. Tente de novo.'))
+        salvarServidor(s)
+        salvarToken(String(r.json.token))
+        return
+      }
       const r = await fetch('/api/parear', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -51,9 +63,26 @@ export function Pareamento() {
         <div>
           <h1 className="text-xl font-bold">Parear com o PC</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            No PC, abra <span className="font-semibold text-foreground">localhost:3000/parear</span> e escaneie o QR code com a câmera, ou digite o código aqui.
+            {ehAppAndroid
+              ? <>No PC, abra <span className="font-semibold text-foreground">Parear celular</span>. Digite aqui o endereço do Tailscale do PC e o código.</>
+              : <>No PC, abra <span className="font-semibold text-foreground">localhost:3000/parear</span> e escaneie o QR code com a câmera, ou digite o código aqui.</>}
           </p>
         </div>
+        {ehAppAndroid && (
+          <>
+            <label htmlFor="endereco" className="sr-only">Endereço do PC</label>
+            <input
+              id="endereco"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              value={endereco}
+              onChange={(e) => setEndereco(e.target.value.trim())}
+              className="h-12 w-full rounded-xl border bg-card px-3 text-center text-sm outline-none focus:ring-[3px] focus:ring-ring/50 placeholder:text-slate-600"
+              placeholder="https://nome-do-pc.exemplo.ts.net"
+            />
+          </>
+        )}
         <label htmlFor="codigo" className="sr-only">Código de 6 dígitos</label>
         <input
           id="codigo"
@@ -78,4 +107,11 @@ export function Pareamento() {
       </form>
     </main>
   )
+}
+
+/** Endereço digitado no app Android: só HTTPS (Tailscale); um link de QR com a porta criptografada também vale. */
+function servidorDigitado(texto: string): Servidor | null {
+  if (!texto) return null
+  const comEsquema = /^[a-z]+:\/\//i.test(texto) ? texto : `https://${texto}`
+  return lerLinkDoQR(comEsquema)?.servidor ?? null
 }

@@ -1,5 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ConfigPublica, EstadoAudio, EstadoConexao, EstadoMidia, EstadoPC } from './tipos'
+import { ehAppAndroid, lerServidor, postNativo, SocketNativo } from './nativo'
+
+// O WebSocket do navegador ou, no app Android, a conexão nativa com a mesma cara.
+type Socket = Pick<WebSocket, 'readyState' | 'send' | 'close'> | SocketNativo
 
 // Nome antigo de propósito: mudar a chave tiraria o acesso de todo celular já pareado.
 const CHAVE_TOKEN = 'painel-pc-token'
@@ -59,7 +63,7 @@ export function ProvedorConexao({ children }: { children: ReactNode }) {
   const [midia, setMidia] = useState<EstadoMidia>({ ativo: false })
   const [midiaRecebidaEm, setMidiaRecebidaEm] = useState(0)
   const [audio, setAudio] = useState<EstadoAudio>({ volume: null, mudo: false })
-  const wsRef = useRef<WebSocket | null>(null)
+  const wsRef = useRef<Socket | null>(null)
 
   const salvarToken = useCallback((t: string) => {
     try { localStorage.setItem(CHAVE_TOKEN, t) } catch { /* modo privado */ }
@@ -83,13 +87,16 @@ export function ProvedorConexao({ children }: { children: ReactNode }) {
 
     const conectar = () => {
       if (parado) return
-      const protocolo = location.protocol === 'https:' ? 'wss' : 'ws'
       // O token vai na primeira mensagem, nunca na URL.
-      const ws = new WebSocket(`${protocolo}://${location.host}/ws`)
+      const servidor = lerServidor()
+      if (ehAppAndroid && !servidor) return esquecerToken()
+      const ws = ehAppAndroid && servidor
+        ? new SocketNativo(servidor)
+        : new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`)
       wsRef.current = ws
 
       ws.onopen = () => ws.send(JSON.stringify({ tipo: 'auth', token }))
-      ws.onmessage = (ev) => {
+      ws.onmessage = (ev: { data: string }) => {
         let msg: any
         try { msg = JSON.parse(ev.data) } catch { return }
         if (msg.tipo === 'autenticado') {
@@ -103,7 +110,7 @@ export function ProvedorConexao({ children }: { children: ReactNode }) {
           setMidia((anterior) => (msg.capaMudou ? msg.midia : { ...msg.midia, capa: anterior.capa }))
         }
       }
-      ws.onclose = async (ev) => {
+      ws.onclose = async (ev: { code: number }) => {
         if (parado) return
         wsRef.current = null
         // 4001: o PC recusou o token (aparelho removido na página /parear).
@@ -113,12 +120,18 @@ export function ProvedorConexao({ children }: { children: ReactNode }) {
         // Depois de algumas falhas, confere se o problema é o token (PC pareado de novo, por ex.).
         if (tentativas === 3) {
           try {
-            const r = await fetch('/api/verificar', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ token }),
-            })
-            if (r.ok && !(await r.json()).valido) return esquecerToken()
+            if (ehAppAndroid) {
+              const s = lerServidor()
+              const r = s ? await postNativo(s, '/api/verificar', { token }) : null
+              if (r?.ok && !r.json.valido) return esquecerToken()
+            } else {
+              const r = await fetch('/api/verificar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token }),
+              })
+              if (r.ok && !(await r.json()).valido) return esquecerToken()
+            }
           } catch { /* PC fora do ar: segue tentando */ }
         }
         const espera = Math.min(1000 * 2 ** Math.min(tentativas, 4), 15000)
@@ -148,7 +161,7 @@ export function ProvedorConexao({ children }: { children: ReactNode }) {
 
   const enviar = useCallback((msg: Record<string, unknown>) => {
     const ws = wsRef.current
-    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg))
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg))
   }, [])
 
   return (
