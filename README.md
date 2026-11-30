@@ -1,6 +1,8 @@
-# Painel do PC
+# Glimpad
 
-Painel para controlar e acompanhar o PC pelo iPhone, no estilo do PhoneBox/DeskDoc.
+O painel do seu PC no celular: controle e acompanhe o PC pelo iPhone, no estilo do PhoneBox/DeskDoc.
+
+> Antes chamado **Painel do PC**. Quem já tem o Painel do PC instalado pode rodar o instalador do Glimpad por cima: ele traz a configuração e os aparelhos pareados e remove a instalação antiga.
 
 - **app/**: PWA em React + Vite + Tailwind + shadcn/ui (o que aparece no iPhone).
 - **server/**: servidor Node (Express + WebSocket) que roda no PC.
@@ -8,7 +10,7 @@ Painel para controlar e acompanhar o PC pelo iPhone, no estilo do PhoneBox/DeskD
 
 ## Instalar pelo instalador (mais fácil)
 
-Baixe o `PainelDoPC-Instalador-x.y.z.exe` na página de Releases e execute. Ele já traz o Node.js, não pede senha de administrador e cria no Menu Iniciar os atalhos Iniciar, Parar, Administração e Parear celular. Também pode ligar o painel junto com o Windows.
+Baixe o `Glimpad-Instalador-x.y.z.exe` na página de Releases e execute. Ele já traz o Node.js, não pede senha de administrador e cria no Menu Iniciar os atalhos Iniciar, Parar, Administração e Parear celular. Também pode ligar o painel junto com o Windows.
 
 Ao atualizar, rode o instalador novo por cima: o `config.json` e os aparelhos pareados são mantidos. Na primeira vez, o Windows pode mostrar "O Windows protegeu o computador", porque o instalador não tem assinatura digital paga; clique em **Mais informações > Executar assim mesmo**. Confira o arquivo pelo SHA-256 publicado junto.
 

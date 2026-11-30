@@ -25,7 +25,7 @@ export default function Admin() {
   const [reiniciando, setReiniciando] = useState<EstadoReinicio>('nao')
 
   useEffect(() => {
-    document.title = 'Painel do PC — Administração'
+    document.title = 'Glimpad — Administração'
     fetch('/api/admin/config')
       .then(async (r) => {
         const dados = await r.json()
@@ -135,7 +135,7 @@ export default function Admin() {
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 pb-32 pt-8">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Painel do PC</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Glimpad</p>
             <h1 className="text-2xl font-bold">Administração</h1>
           </div>
           <div className="flex flex-wrap gap-2">

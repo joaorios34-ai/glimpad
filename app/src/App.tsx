@@ -36,6 +36,7 @@ function RelogioNoturno({ deslocamento }: { deslocamento: { x: number; y: number
 }
 
 // Lembra a última orientação, para não girar errado enquanto conecta.
+// A chave mantém o nome antigo ("painel-pc") para não perder o que já está salvo nos celulares.
 function useOrientacaoSalva(doServidor?: { travarHorizontal: boolean; lado: 'esquerda' | 'direita' }) {
   const padrao = { travarHorizontal: true, lado: 'esquerda' as const }
   if (doServidor) {

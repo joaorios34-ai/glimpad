@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ConfigPublica, EstadoAudio, EstadoConexao, EstadoMidia, EstadoPC } from './tipos'
 
+// Nome antigo de propósito: mudar a chave tiraria o acesso de todo celular já pareado.
 const CHAVE_TOKEN = 'painel-pc-token'
 
 type Dados = {

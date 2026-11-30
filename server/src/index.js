@@ -1,4 +1,4 @@
-// Servidor do Painel do PC: entrega o app (PWA) e conversa com ele por WebSocket.
+// Servidor do Glimpad: entrega o app (PWA) e conversa com ele por WebSocket.
 import http from 'node:http';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
@@ -82,7 +82,7 @@ app.get('/parear', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; form-action 'self'");
   res.type('html').send(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Painel do PC — parear</title>
+<title>Glimpad — parear</title>
 <style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1120;color:#e2e8f0;font-family:system-ui,sans-serif}
 main{width:min(720px,94vw);padding:32px 0}
@@ -355,7 +355,7 @@ const porta = Number(process.env.PORT) || config().porta || 3000;
 const soTailscale = config().acesso === 'tailscale';
 const endereco = soTailscale ? '127.0.0.1' : '0.0.0.0';
 servidor.listen(porta, endereco, () => {
-  log(`\nPainel do PC rodando na porta ${porta} (${soTailscale ? 'só pelo Tailscale' : 'rede local'})`);
+  log(`\nGlimpad rodando na porta ${porta} (${soTailscale ? 'só pelo Tailscale' : 'rede local'})`);
   if (soTailscale) {
     garantirTailscaleServe(porta).then((e) => {
       if (e.ok) log(`[tailscale] celular acessa por: ${e.endereco ?? 'https://<nome-do-pc>.ts.net'}`);

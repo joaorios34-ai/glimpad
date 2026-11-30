@@ -1,4 +1,4 @@
-﻿# Helper do Painel do PC: lê o player do Windows (SMTC) e o volume, e recebe
+﻿# Helper do Glimpad: lê o player do Windows (SMTC) e o volume, e recebe
 # comandos pela entrada padrão. Escreve uma linha JSON por evento na saída.
 # Roda escondido, iniciado pelo servidor Node. Precisa do Windows PowerShell 5.1.
 

@@ -1,6 +1,6 @@
 # Privacidade
 
-Versão curta: **o Painel do PC não tem servidor nosso, não tem conta e não tem telemetria.** Ele roda inteiro no seu PC e conversa só com os celulares que você parear.
+Versão curta: **o Glimpad não tem servidor nosso, não tem conta e não tem telemetria.** Ele roda inteiro no seu PC e conversa só com os celulares que você parear.
 
 ## O que fica guardado, e onde
 
