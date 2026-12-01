@@ -92,11 +92,11 @@ Adaptado das diretrizes inspiradas em Andrej Karpathy (github.com/multica-ai/and
   - tela sempre acesa;
   - cards de rede e Bluetooth;
   - PRIVACIDADE.md, SECURITY.md, licença MIT, Dependabot, gitleaks e os workflows que geram o instalador e o APK a cada tag `v*`;
-  - site em `site/`, com o download do Android, ainda não publicado.
+  - site publicado em `https://glimpad.pages.dev` (Cloudflare Pages, build a cada push no `main`, pasta `site/`), aberto, com o download do Android.
 - Ainda não confirmado em Windows real: a propriedade "conectado" do Bluetooth (`bluetooth.ps1`).
 
 ## Próximos passos combinados
-1. **Site de teste da família** (próximo passo, liberado com o APK da 1.0.9): página estática no Cloudflare Pages, protegida pelo Cloudflare Access com código por e-mail (grátis até 50 pessoas). Terá o download do instalador, o passo a passo, o que testar e como avisar de erros. Os arquivos do Pages têm limite de 25 MiB, e o instalador tem cerca de 23 MB.
+1. ~~**Site de teste da família**~~: publicado em 01/12/2026 em `glimpad.pages.dev`, aberto (sem Cloudflare Access: o projeto é open source). A área `/teste` manda erros e "funcionou" para o GitHub Issues; a família avisa o João direto. Nada de e-mail no site. Ao publicar uma release nova, o site só atualiza no próximo push no `main` (ou com "Retry deployment" no Pages).
 2. ~~**Publicar no GitHub**~~: feito em 29/11/2026. Repositório público `joaorios34-ai/glimpad` (antes `painel-pc`, que redireciona), release v1.0.5 com o instalador. Pendente: o PR #6 do Dependabot (TypeScript 7, Vite 8, Express 5, motion 14, lucide 1.x...) quebra o build e precisa de migração.
 2b. **Landing page** em `site/` (mesma stack do app): apresentação, documentação, download apontando para o GitHub Releases e novidades geradas no build a partir das releases.
 3. ~~**App Android**~~: feito em 01/12/2026, na 1.0.9.
