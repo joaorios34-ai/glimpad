@@ -109,8 +109,8 @@ export function PrimeiraTela({ idioma, tamanho, urlExe }: { idioma: Idioma; tama
   );
 
   return (
-    <section className="cena-rolagem">
-      <div className="cena-palco mx-auto flex max-w-[1440px] flex-col gap-3 px-4 pb-6 pt-2 md:gap-2.5 md:px-[72px] md:pt-3">
+    <section>
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 pb-6 pt-2 md:gap-2.5 md:px-[72px] md:pt-3">
         <h1 className="font-titulo text-[30px] font-bold leading-[1.05] tracking-[-0.02em] md:text-[clamp(40px,4.4vw,64px)]">{x.titulo}</h1>
         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
           {abas}
