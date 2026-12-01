@@ -31,7 +31,7 @@ const t = {
     naoFazemos: "O que não fazemos",
     naoItens: [
       "Não há analytics, rastreamento, anúncios nem relatório de erros automático.",
-      "O app não pede localização, contatos, câmera nem microfone.",
+      "O app não pede localização, contatos nem microfone. Só o app Android pede a câmera, para ler o QR code do pareamento: a leitura é feita no próprio celular, sem serviço do Google, e nenhuma imagem sai do aparelho.",
       "Os registros do PC não mostram nomes de músicas nem de aparelhos, a não ser que você ligue o registro detalhado para investigar um problema.",
     ],
     site: "Este site",
@@ -69,7 +69,7 @@ const t = {
     naoFazemos: "What we don't do",
     naoItens: [
       "No analytics, tracking, ads or automatic error reports.",
-      "The app doesn't ask for location, contacts, camera or microphone.",
+      "The app doesn't ask for location, contacts or microphone. Only the Android app asks for the camera, to scan the pairing QR code: it is read on the phone itself, with no Google service, and no image leaves the device.",
       "The PC logs don't show song or device names, unless you turn on detailed logging to investigate a problem.",
     ],
     site: "This site",

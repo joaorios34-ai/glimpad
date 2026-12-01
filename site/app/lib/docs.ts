@@ -9,6 +9,7 @@ export const gruposDoc: GrupoDoc[] = [
       { slug: "instalar", pt: "Instalar", en: "Install" },
       { slug: "parear", pt: "Parear o celular", en: "Pair your phone" },
       { slug: "virar-app", pt: "Virar app no iPhone", en: "Add to iPhone Home Screen" },
+      { slug: "android", pt: "App para Android", en: "Android app" },
     ],
   },
   {

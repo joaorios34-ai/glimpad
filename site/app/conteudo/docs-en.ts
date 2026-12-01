@@ -35,6 +35,33 @@ Run the new installer over the old one. Settings and paired devices are kept. Pe
 ## See and remove devices
 The same page lists paired devices with the date they were last used. Removing a device disconnects it right away; to come back, just pair again.`,
   },
+  android: {
+    resumo: "On Android, Glimpad is its own app. It always talks to the PC over an encrypted connection, through your home Wi-Fi or Tailscale.",
+    md: `## What you need
+- Android 8 or newer.
+- Glimpad 1.0.8 or newer on the PC. Version 1.0.8 opens the encrypted Wi-Fi connection.
+- The phone on the same Wi-Fi as the PC. To use it away from home, Tailscale on the phone and the PC.
+
+## Download and install
+1. On the phone, open the [download page](/en/download#android) and tap **Download the Android app**.
+2. Open the downloaded file. Android warns that the browser can't install apps: tap **Settings**, turn on **Allow from this source** and go back.
+3. Tap **Install**. If Play Protect asks, tap **More details** and **Install anyway**. The app isn't on the Play Store, but the code is open.
+
+After installing, you can turn **Allow from this source** off again in the browser settings.
+
+## Pair with the QR code
+1. On the PC, open the **Parear celular** (pair phone) shortcut from the Start menu.
+2. In the app, tap **Ler o QR code** (scan the QR code) and point it at the PC screen.
+3. The first time, Android asks for the camera: tap **Allow**. The code is read on the phone itself, and no image leaves the device.
+
+The QR code carries the PC address, the 6-digit code and the PC's **certificate fingerprint**. With it, the app only talks to your PC.
+
+## Away from home, through Tailscale
+Paired by QR, the app connects over your home Wi-Fi. To use it away from home, pair by typing the PC's Tailscale address, ending in \`.ts.net\`, and the code.
+
+## Screen on and sideways
+With the app open, the screen doesn't turn off. The panel always shows in landscape, like on iPhone.`,
+  },
   "virar-app": {
     resumo: "On iPhone, the panel becomes a real app: an icon on the Home Screen and full screen, without Safari's bar.",
     md: `## Add to Home Screen
