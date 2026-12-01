@@ -12,6 +12,10 @@ export async function loader() {
 
 export const links = () => [
   { rel: "preload", href: "/fontes/bricolage.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" as const },
+  // O mesmo ícone do app (app/public).
+  { rel: "icon", href: "/icone.svg", type: "image/svg+xml" },
+  { rel: "icon", href: "/icone-192.png", type: "image/png", sizes: "192x192" },
+  { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
