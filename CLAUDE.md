@@ -40,6 +40,13 @@ Um painel no estilo PhoneBox para controlar e acompanhar o PC pelo celular:
 - **`server/src/capas.js`**: capa em alta pela busca do iTunes. É opcional (`capaEmAltaResolucao`) porque manda o nome da música para a Apple.
 - **`app/src/lib/conexao.tsx`**: conexão WebSocket com reconexão automática.
   - O token fica no localStorage **e** num cookie: no iPhone, ao adicionar à Tela de Início, só os cookies passam do Safari para o app.
+  - No app Android, a conexão vai pelo `SocketNativo` (`app/src/lib/nativo.ts`). Com o PC no modo Tailscale, alterna entre o Wi-Fi e o `.ts.net` (`reserva`) a cada falha.
+- **`app/android/`**: app Android (Capacitor 9, `com.glimpad.app`). Plano e histórico em `docs/android.md`.
+  - `ConexaoSeguraPlugin.java` (OkHttp): na rede local, só aceita o certificado com a impressão do QR; no Tailscale, validação normal.
+  - Android 17 (`targetSdk` 37): sem `ACCESS_LOCAL_NETWORK`, a rede local só esgota o tempo. O plugin pede a permissão antes de conectar pela rede local.
+  - Leitor de QR com jsQR (`LeitorQR.tsx`). O ML Kit foi descartado porque manda métricas ao Google.
+  - O workflow `App Android` assina o APK com a chave dos Secrets (`ANDROID_KEYSTORE_*`, `ANDROID_KEY_*`). Push no branch `android` atualiza o pré-lançamento `android-teste`; tag `v*` anexa o APK à release. O backup da chave fica com o João, fora do GitHub: sem ela, nenhuma atualização instala por cima.
+  - O Android Studio e o emulador ficam em outra máquina do João; no emulador, o PC é `10.0.2.2`.
 - **`app/src/lib/orientacao.tsx`**: quando a tela está em retrato, desenha o painel girado 90°.
   - Use `pontoNoElemento()` para converter toques; o slider é próprio por causa disso.
 - **`app/src/hooks/uteis.ts`**: `useTelaAcesa` usa o Wake Lock e, se ele falhar, um vídeo mudo em loop (`public/acordado.mp4`).
@@ -67,20 +74,36 @@ Adaptado das diretrizes inspiradas em Andrej Karpathy (github.com/multica-ai/and
   - tela: abrir no Chrome DevTools, conferir o console e tirar print;
   - servidor: subir e testar a rota ou a mensagem do WebSocket.
 
-## Situação atual (29/11/2026)
-- Funcionando em uso real pelo instalador 1.0.6 (já com o nome Glimpad, migrado da 1.0.4) e pelo Tailscale (endereço `.ts.net` do próprio PC).
+### Skills de código
+- **Antes de qualquer tarefa de codar:** `oh-my-claudecode:minimal-code-discipline`.
+- **Mudança grande ou em mais de uma parte ao mesmo tempo:** `oh-my-claudecode:architect` antes de começar. Só quando mexer de verdade em app e servidor juntos ou criar módulo novo; várias telas no mesmo padrão não precisam dele.
+- **Ao fechar cada etapa** (uma tela, uma parte do app): `/simplify` só no que a etapa mudou. Não esperar o fim de tudo, para cada passada ser pequena.
+- **Mudança muito grande nos arquivos** (mais de ~300 linhas alteradas ou um arquivo reescrito): `oh-my-claudecode:ai-slop-cleaner` no fim, antes do `/code-review`.
+- **Ao fim da mudança inteira:** `/code-review` sobre o conjunto, em `medium`; `high` só em mudança de segurança (pareamento, auth, TLS). O `/simplify` cuida das etapas; o `/code-review`, da mudança como um todo.
+
+## Situação atual (01/12/2026)
+- Versão 1.0.9 publicada: instalador do Windows e o primeiro APK Android, assinado com a chave definitiva e testado no emulador (Android 17) pela rede local.
+- Em uso real pelo instalador e pelo Tailscale (endereço `.ts.net` do próprio PC).
 - Já pronto:
-  - pareamento por QR;
+  - pareamento por QR (iPhone pelo navegador; Android pelo leitor do app);
+  - HTTPS na rede local para o app Android (porta seguinte à do painel), nos dois modos;
   - `/admin` com edição de atalhos, botão de reiniciar o servidor e opção de orientação;
   - painel sempre na horizontal;
   - tela sempre acesa;
   - cards de rede e Bluetooth;
-  - PRIVACIDADE.md, SECURITY.md, licença MIT, Dependabot, gitleaks e o workflow que gera o instalador a cada tag `v*`.
+  - PRIVACIDADE.md, SECURITY.md, licença MIT, Dependabot, gitleaks e os workflows que geram o instalador e o APK a cada tag `v*`;
+  - site em `site/`, com o download do Android, ainda não publicado.
 - Ainda não confirmado em Windows real: a propriedade "conectado" do Bluetooth (`bluetooth.ps1`).
 
 ## Próximos passos combinados
-1. **Site de teste da família**: página estática no Cloudflare Pages, protegida pelo Cloudflare Access com código por e-mail (grátis até 50 pessoas). Terá o download do instalador, o passo a passo, o que testar e como avisar de erros. Os arquivos do Pages têm limite de 25 MiB, e o instalador tem cerca de 23 MB.
+1. **Site de teste da família** (próximo passo, liberado com o APK da 1.0.9): página estática no Cloudflare Pages, protegida pelo Cloudflare Access com código por e-mail (grátis até 50 pessoas). Terá o download do instalador, o passo a passo, o que testar e como avisar de erros. Os arquivos do Pages têm limite de 25 MiB, e o instalador tem cerca de 23 MB.
 2. ~~**Publicar no GitHub**~~: feito em 29/11/2026. Repositório público `joaorios34-ai/glimpad` (antes `painel-pc`, que redireciona), release v1.0.5 com o instalador. Pendente: o PR #6 do Dependabot (TypeScript 7, Vite 8, Express 5, motion 14, lucide 1.x...) quebra o build e precisa de migração.
 2b. **Landing page** em `site/` (mesma stack do app): apresentação, documentação, download apontando para o GitHub Releases e novidades geradas no build a partir das releases.
-3. **App Android**: APK com Capacitor; a chave de assinatura fica só no GitHub Secrets.
+3. ~~**App Android**~~: feito em 01/12/2026, na 1.0.9.
+3b. **Depois do Android, recursos inspirados no Macro Deck**, nesta ordem:
+   - grade de widgets editável só no `/admin`: telas criadas e apagadas pelo usuário, colunas e linhas, espaço, `cantos`, `contorno`, auto organização, fundo, widgets com `larg`x`alt` células;
+   - presets exportáveis, sem nada que rode no PC;
+   - ícones, fontes e papel de parede importados;
+   - integrações locais (OBS e apps de live, Steam, Home Assistant, Jellyfin) e depois Spotify e Outlook;
+   - app de PC em Tauri.
 4. **graphify** (`uv tool install graphifyy --python 3.13`, depois `/graphify .`) para mapear o projeto. O Python 3.15 não funciona, porque o tree-sitter não tem versão pronta para ele.
