@@ -1,0 +1,28 @@
+name: Site
+
+# O site lê as releases no build, então precisa de um build novo quando uma release muda.
+# Pede esse build ao Cloudflare Pages pelo deploy hook (segredo CLOUDFLARE_DEPLOY_HOOK).
+# - release publicada ou editada por uma pessoa (as criadas pelo GITHUB_TOKEN não disparam workflows);
+# - chamado pelo workflow App Android numa tag v*, depois de anexar o APK.
+on:
+  release:
+    types: [published, edited]
+  workflow_call:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  site:
+    name: Atualiza o site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pede um build novo ao Cloudflare Pages
+        env:
+          GANCHO: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$GANCHO" ]; then
+            echo "::warning::Sem o segredo CLOUDFLARE_DEPLOY_HOOK: o site não foi atualizado."
+            exit 0
+          fi
+          curl -fsS -X POST "$GANCHO" > /dev/null

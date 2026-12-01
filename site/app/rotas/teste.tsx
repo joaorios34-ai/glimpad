@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Lock, MessageCircle } from "lucide-react";
+import { Check, MessageCircle, Smartphone } from "lucide-react";
 import { Link } from "react-router";
 import { useIdioma } from "~/componentes/Moldura";
 import { BlocoCelular, Copiar } from "~/componentes/interativos";
@@ -8,32 +8,34 @@ import { link } from "~/lib/idioma";
 import { tamanhoMB, versaoAtual } from "~/lib/releases";
 import type { Route } from "./+types/teste";
 
-// Área fechada pelo Cloudflare Access. O e-mail de destino vem de uma variável do Cloudflare Pages,
-// só existe no HTML (e no .data) desta rota e nunca no repositório. O build confere isso.
+// Área de teste aberta. Erros e "funcionou" viram avisos (issues) no GitHub, já preenchidos.
 export async function loader() {
   const v = await versaoAtual();
   return {
     numero: v.numero,
     instalador: v.instalador,
-    email: process.env.GLIMPAD_EMAIL_TESTE?.trim() || null,
+    android: v.android,
   };
 }
 
 const t = {
   pt: {
-    selo: "Área de teste, só para convidados.",
     titulo: "Obrigado por testar o Glimpad",
-    abertura: "Você foi convidado para usar antes de todo mundo e contar o que deu errado. Leva uns 15 minutos.",
+    abertura: "Use antes de todo mundo e conte o que deu errado. Leva uns 15 minutos.",
     versao: "Versão",
     mesma: "a mesma do site, até sair uma versão só de teste",
     baixar: "Baixar a versão de teste",
     porCima: "Já tem instalado? Rode por cima: configuração e aparelhos pareados continuam.",
-    notaCelular: "Mande este link para o computador e baixe por lá. No PC, esta página vai pedir o código por e-mail de novo: é a proteção da área de teste.",
+    notaCelular: "Mande este link para o computador e baixe por lá.",
+    android: "No Android, o app é baixado direto no celular:",
+    androidBaixar: "Baixar o app para Android",
     oQue: "O que testar",
-    guia: 'Marque para se guiar. Nada fica guardado no site: os itens marcados só entram no e-mail de "funcionou".',
+    guia: 'Marque para se guiar. Nada fica guardado no site: os itens marcados só entram no aviso de "funcionou".',
     tarefas: [
       ["Instalar e parear pelo QR code", "Do download até o painel abrir no celular, sem pedir ajuda."],
-      ["Adicionar à Tela de Início", "No Safari: Compartilhar > Adicionar à Tela de Início."],
+      ["iPhone: adicionar à Tela de Início", "No Safari: Compartilhar > Adicionar à Tela de Início."],
+      ["Android: instalar o app e parear", "Baixe o app no celular, permita a instalação e toque em Ler o QR code, apontando para a página Parear celular do PC. No Android 17 ou mais novo, permita Dispositivos por perto."],
+      ["Android: voltar sozinho", "Com o app aberto, feche o Glimpad no PC e abra de novo: em poucos segundos o app deve reconectar sem você mexer."],
       ["Pausar e pular música", "Com Spotify, YouTube no navegador ou outro player tocando."],
       ["Abrir um atalho", "Qualquer programa ou site da tela Apps & Sites."],
       ["Ver o Bluetooth", "Fone ou controle ligado aparece como conectado? Este é o que mais precisa de teste."],
@@ -41,33 +43,35 @@ const t = {
     ],
     avisos: "Os avisos do Windows estão explicados no Download.",
     certo: "Testou e deu tudo certo?",
-    certoTexto: "Avise também: o botão abre o seu e-mail com o que você marcou, é só enviar.",
+    certoTexto: "Avise também: o botão abre um aviso no GitHub com o que você marcou, é só enviar.",
     funcionou: "Testei, funcionou",
     erro: "Achou um erro?",
-    erroTexto: "O botão abre o seu e-mail com a versão já preenchida. Conte o que aconteceu, qual Windows você usa (10 ou 11) e qual celular. Um print da tela ajuda muito.",
+    erroTexto: "O botão abre um aviso no GitHub com a versão já preenchida. Conte o que aconteceu, qual Windows você usa (10 ou 11) e qual celular. Um print da tela ajuda muito.",
     avisar: "Avisar de um erro",
     copiar: "Copiar o texto",
-    semApp: "Sem app de e-mail configurado? Copie o texto e mande do seu e-mail para:",
-    semEmail: "o endereço do projeto aparece aqui no site publicado",
+    semApp: "Precisa de uma conta no GitHub, que é grátis. Sem conta? Copie o texto e mande para quem te indicou o Glimpad.",
     corpoErro: "Windows (10 ou 11): \nCelular: \nO que você fez, o que esperava e o que aconteceu:\n",
     assuntoErro: (v: string) => `[Glimpad ${v}] Erro: `,
     assuntoOk: (v: string) => `[Glimpad ${v}] Funcionou`,
     corpoOk: (itens: string[]) => `Testei e funcionou:\n${itens.map((i) => `- ${i}`).join("\n") || "- (nada marcado)"}\n\nWindows (10 ou 11): \nCelular: \n`,
   },
   en: {
-    selo: "Test area, invite only.",
     titulo: "Thanks for testing Glimpad",
-    abertura: "You were invited to use it before everyone else and tell us what went wrong. It takes about 15 minutes.",
+    abertura: "Use it before everyone else and tell us what went wrong. It takes about 15 minutes.",
     versao: "Version",
     mesma: "the same as the site, until there is a test-only version",
     baixar: "Download the test version",
     porCima: "Already installed? Run it over the old one: settings and paired devices are kept.",
-    notaCelular: "Send this link to your computer and download it there. On the PC this page will ask for the email code again: that's how the test area is protected.",
+    notaCelular: "Send this link to your computer and download it there.",
+    android: "On Android, download the app right on the phone:",
+    androidBaixar: "Download the Android app",
     oQue: "What to test",
-    guia: 'Check items to keep track. Nothing is stored on the site: checked items only go into the "it works" email.',
+    guia: 'Check items to keep track. Nothing is stored on the site: checked items only go into the "it works" report.',
     tarefas: [
       ["Install and pair with the QR code", "From download to the panel opening on the phone, without asking for help."],
-      ["Add to Home Screen", "In Safari: Share > Add to Home Screen."],
+      ["iPhone: add to Home Screen", "In Safari: Share > Add to Home Screen."],
+      ["Android: install the app and pair", "Download the app on the phone, allow the install and tap Read QR code, pointing at the PC's Pair phone page. On Android 17 or newer, allow Nearby devices."],
+      ["Android: reconnect on its own", "With the app open, close Glimpad on the PC and open it again: within a few seconds the app should reconnect by itself."],
       ["Pause and skip music", "With Spotify, YouTube in the browser or another player playing."],
       ["Open a shortcut", "Any program or site on the Apps & Sites screen."],
       ["Check Bluetooth", "Do headphones or a controller show as connected? This one needs testing the most."],
@@ -75,14 +79,13 @@ const t = {
     ],
     avisos: "The Windows warnings are explained on the Download page.",
     certo: "Tested and everything worked?",
-    certoTexto: "Let us know too: the button opens your email with what you checked, just send it.",
+    certoTexto: "Let us know too: the button opens a GitHub issue with what you checked, just submit it.",
     funcionou: "I tested it, it works",
     erro: "Found a bug?",
-    erroTexto: "The button opens your email with the version already filled in. Tell what happened, which Windows you use (10 or 11) and which phone. A screenshot helps a lot.",
+    erroTexto: "The button opens a GitHub issue with the version already filled in. Tell what happened, which Windows you use (10 or 11) and which phone. A screenshot helps a lot.",
     avisar: "Report a bug",
     copiar: "Copy the text",
-    semApp: "No email app set up? Copy the text and send it from your email to:",
-    semEmail: "the project address shows here on the published site",
+    semApp: "You need a GitHub account, which is free. No account? Copy the text and send it to whoever told you about Glimpad.",
     corpoErro: "Windows (10 or 11): \nPhone: \nWhat you did, what you expected and what happened:\n",
     assuntoErro: (v: string) => `[Glimpad ${v}] Bug: `,
     assuntoOk: (v: string) => `[Glimpad ${v}] It works`,
@@ -95,13 +98,13 @@ export function meta({ location }: Route.MetaArgs) {
   return [{ title: `${x.titulo} · Glimpad` }, { name: "robots", content: "noindex" }];
 }
 
-const mailto = (email: string | null, assunto: string, corpo: string) =>
-  `mailto:${email ?? ""}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+const aviso = (titulo: string, corpo: string) =>
+  `https://github.com/joaorios34-ai/glimpad/issues/new?title=${encodeURIComponent(titulo)}&body=${encodeURIComponent(corpo)}`;
 
 export default function Teste({ loaderData }: Route.ComponentProps) {
   const idioma = useIdioma();
   const x = t[idioma];
-  const { numero, instalador, email } = loaderData;
+  const { numero, instalador, android } = loaderData;
   const [marcados, setMarcados] = useState<boolean[]>(() => x.tarefas.map(() => false));
   const itensMarcados = x.tarefas.filter((_, i) => marcados[i]).map(([nome]) => nome);
   const textoErro = `${x.assuntoErro(numero)}\n\n${x.corpoErro}`;
@@ -110,7 +113,6 @@ export default function Teste({ loaderData }: Route.ComponentProps) {
     <Coluna>
       <Titulo>{x.titulo}</Titulo>
       <p className="mt-3 text-[19px] leading-[1.5] text-texto-suave">{x.abertura}</p>
-      <p className="mt-3 flex items-center gap-2 text-sm text-texto-suave"><Lock className="size-3.5" aria-hidden /> {x.selo}</p>
 
       <div className="mt-8 rounded-lg border border-borda bg-card px-5 py-6 md:px-7">
         <p className="font-titulo text-[30px] font-bold leading-none">{x.versao} {numero}</p>
@@ -122,6 +124,13 @@ export default function Teste({ loaderData }: Route.ComponentProps) {
           </>
         )}
         <p className="mt-4 text-sm text-texto-suave">{x.porCima}</p>
+        {android && (
+          <div className="mt-5 border-t border-borda pt-5">
+            <p className="text-sm text-texto-suave">{x.android}</p>
+            <Botao para={android.url} tipo="secundario" icone={<Smartphone className="size-5" aria-hidden />} className="mt-3 w-full md:w-auto">{x.androidBaixar}</Botao>
+            <p className="mt-2 text-sm text-texto-fraco">{android.nome} · {tamanhoMB(android.bytes, idioma)}</p>
+          </div>
+        )}
       </div>
 
       <h2 className="mt-12 font-titulo text-xl font-semibold">{x.oQue}</h2>
@@ -150,7 +159,7 @@ export default function Teste({ loaderData }: Route.ComponentProps) {
       <div className="mt-4 rounded-lg border border-borda px-5 py-5 md:px-7">
         <h2 className="font-titulo text-xl font-semibold">{x.certo}</h2>
         <p className="mt-2 text-texto-suave">{x.certoTexto}</p>
-        <Botao para={mailto(email, x.assuntoOk(numero), x.corpoOk(itensMarcados))} tipo="secundario" icone={<Check className="size-5" aria-hidden />} className="mt-3 w-full md:w-auto">{x.funcionou}</Botao>
+        <Botao para={aviso(x.assuntoOk(numero), x.corpoOk(itensMarcados))} tipo="secundario" icone={<Check className="size-5" aria-hidden />} className="mt-3 w-full md:w-auto">{x.funcionou}</Botao>
       </div>
 
       <div className="mt-10 rounded-lg border border-primaria bg-card px-5 py-6 md:px-7">
@@ -160,11 +169,10 @@ export default function Teste({ loaderData }: Route.ComponentProps) {
           <span className="text-texto">{x.assuntoErro(numero)}</span>{"\n"}{x.corpoErro}
         </pre>
         <div className="mt-4 flex flex-col gap-3 md:flex-row">
-          <Botao para={mailto(email, x.assuntoErro(numero), x.corpoErro)} icone={<MessageCircle className="size-5" aria-hidden />}>{x.avisar}</Botao>
+          <Botao para={aviso(x.assuntoErro(numero), x.corpoErro)} icone={<MessageCircle className="size-5" aria-hidden />}>{x.avisar}</Botao>
           <Copiar texto={textoErro} idioma={idioma} rotulo={x.copiar} />
         </div>
         <p className="mt-4 text-sm text-texto-fraco">{x.semApp}</p>
-        <p className="mt-2 inline-block rounded-[8px] border border-borda-forte px-2.5 py-1.5 font-mono text-[13px] text-texto-suave">{email ?? x.semEmail}</p>
       </div>
     </Coluna>
   );

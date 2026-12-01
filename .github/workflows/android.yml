@@ -77,3 +77,11 @@ jobs:
           # A release é criada pelo workflow do instalador: espera por ela até 10 minutos.
           for i in $(seq 20); do gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && break; sleep 30; done
           gh release upload "$GITHUB_REF_NAME" "$nome" --clobber
+
+  # Com o APK na release, o site já pode mostrar a versão nova.
+  site:
+    name: Atualiza o site
+    needs: apk
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/site.yml
+    secrets: inherit
