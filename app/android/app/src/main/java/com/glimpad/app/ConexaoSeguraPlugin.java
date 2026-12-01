@@ -1,12 +1,16 @@
 package com.glimpad.app;
 
+import android.os.Build;
 import android.util.Base64;
 
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 import java.io.IOException;
 import java.security.MessageDigest;
@@ -37,12 +41,44 @@ import okhttp3.WebSocketListener;
  *   Como o certificado é conferido byte a byte, o nome do host não precisa bater.
  *
  * Sem endereço http: o Android já bloqueia tráfego sem criptografia por padrão neste app.
+ *
+ * A partir do Android 17, o acesso à rede local precisa da permissão ACCESS_LOCAL_NETWORK
+ * (grupo "Dispositivos por perto"); sem ela, a conexão com o PC só esgota o tempo.
  */
-@CapacitorPlugin(name = "ConexaoSegura")
+@CapacitorPlugin(
+    name = "ConexaoSegura",
+    permissions = { @Permission(alias = ConexaoSeguraPlugin.REDE_LOCAL, strings = { "android.permission.ACCESS_LOCAL_NETWORK" }) }
+)
 public class ConexaoSeguraPlugin extends Plugin {
 
+    static final String REDE_LOCAL = "redeLocal";
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
     private WebSocket socket;
+
+    /** Na rede local (com impressão) e no Android 17+, pede a permissão antes de conectar. Devolve true se pediu. */
+    private boolean pediuRedeLocal(PluginCall call, String depois) {
+        String impressao = call.getString("impressao");
+        if (impressao == null || impressao.isEmpty() || Build.VERSION.SDK_INT < 37) return false;
+        if (getPermissionState(REDE_LOCAL) == PermissionState.GRANTED) return false;
+        requestPermissionForAlias(REDE_LOCAL, call, depois);
+        return true;
+    }
+
+    private boolean semRedeLocal(PluginCall call) {
+        if (getPermissionState(REDE_LOCAL) == PermissionState.GRANTED) return false;
+        call.reject("Sem permissão para a rede local. Em Configurações > Apps > Glimpad > Permissões, permita Dispositivos por perto.");
+        return true;
+    }
+
+    @PermissionCallback
+    private void postDepoisDaPermissao(PluginCall call) {
+        if (!semRedeLocal(call)) post(call);
+    }
+
+    @PermissionCallback
+    private void conectarDepoisDaPermissao(PluginCall call) {
+        if (!semRedeLocal(call)) conectar(call);
+    }
 
     /** Cliente HTTP: o padrão, ou um que só confia no certificado com a impressão dada. */
     private OkHttpClient cliente(String impressao) throws Exception {
@@ -101,6 +137,7 @@ public class ConexaoSeguraPlugin extends Plugin {
             call.reject("Endereço sem criptografia não é aceito.");
             return;
         }
+        if (pediuRedeLocal(call, "postDepoisDaPermissao")) return;
         try {
             Request pedido = new Request.Builder().url(url).post(RequestBody.create(corpo, JSON)).build();
             cliente(call.getString("impressao")).newCall(pedido).enqueue(new Callback() {
@@ -131,6 +168,7 @@ public class ConexaoSeguraPlugin extends Plugin {
             call.reject("Endereço sem criptografia não é aceito.");
             return;
         }
+        if (pediuRedeLocal(call, "conectarDepoisDaPermissao")) return;
         fecharAtual(1000, "nova conexão");
         try {
             Request pedido = new Request.Builder().url(url).build();
