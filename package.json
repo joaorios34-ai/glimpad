@@ -1,6 +1,6 @@
 {
   "name": "glimpad",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "private": true,
   "description": "Painel de controle do PC para o iPhone (PWA em React + servidor Node).",
   "type": "module",
