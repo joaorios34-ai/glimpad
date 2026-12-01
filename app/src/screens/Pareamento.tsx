@@ -11,6 +11,8 @@ export function Pareamento() {
   const [codigo, setCodigo] = useState('')
   // App Android: endereço do PC pelo Tailscale (https://...ts.net). A rede local entra pelo QR code.
   const [endereco, setEndereco] = useState(() => lerServidor()?.base ?? '')
+  // Último PC conhecido (do QR ou já salvo), com a impressão: vale enquanto o endereço não mudar.
+  const conhecido = useRef<Servidor | null>(lerServidor())
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [lendo, setLendo] = useState(false)
@@ -35,7 +37,7 @@ export function Pareamento() {
     setEnviando(true)
     try {
       if (ehAppAndroid) {
-        const s = doLeitor ?? servidorDigitado(endereco)
+        const s = doLeitor ?? (conhecido.current?.base === endereco ? conhecido.current : servidorDigitado(endereco))
         if (!s) throw new Error('Leia o QR code, ou use o endereço do Tailscale (começa com https:// e termina em .ts.net).')
         const r = await postNativo(s, '/api/parear', { codigo, nome: 'Android' })
         if (!r.ok) throw new Error(String(r.json.erro || 'Não deu certo. Tente de novo.'))
@@ -66,6 +68,7 @@ export function Pareamento() {
       setErro('Esse QR code não é do Glimpad, ou o PC está numa versão antiga sem conexão criptografada.')
       return
     }
+    conhecido.current = r.servidor
     setEndereco(r.servidor.base)
     setCodigo(r.codigo)
     parear(r.codigo, r.servidor)

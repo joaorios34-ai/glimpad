@@ -16,8 +16,11 @@ const ConexaoSegura = registerPlugin<ConexaoSegura>('ConexaoSegura')
 
 export const ehAppAndroid = Capacitor.getPlatform() === 'android'
 
-/** O PC escolhido no app: endereço HTTPS e, na rede local, a impressão do certificado (do QR code). */
-export type Servidor = { base: string; impressao?: string }
+/**
+ * O PC escolhido no app: endereço HTTPS e, na rede local, a impressão do certificado (do QR code).
+ * "reserva": com o PC no modo Tailscale, o endereço .ts.net, para quando o Wi-Fi de casa não alcança.
+ */
+export type Servidor = { base: string; impressao?: string; reserva?: string }
 const CHAVE_SERVIDOR = 'glimpad-servidor'
 
 export function lerServidor(): Servidor | null {
@@ -93,7 +96,8 @@ export function lerLinkDoQR(texto: string): { servidor: Servidor; codigo: string
     const lan = u.searchParams.get('lan')
     const hostLan = lan && /^[\d.]+$/.test(lan) ? lan : u.protocol === 'http:' ? u.hostname : null
     if (hostLan && tls && fp && /^[A-Za-z0-9_-]{43}$/.test(fp) && /^\d+$/.test(tls)) {
-      return { servidor: { base: `https://${hostLan}:${tls}`, impressao: fp }, codigo }
+      const reserva = u.protocol === 'https:' ? u.origin : undefined
+      return { servidor: { base: `https://${hostLan}:${tls}`, impressao: fp, reserva }, codigo }
     }
     if (u.protocol === 'https:') return { servidor: { base: u.origin }, codigo }
     return null // http sem a porta criptografada: o Android não aceita

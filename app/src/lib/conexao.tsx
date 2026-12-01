@@ -90,8 +90,10 @@ export function ProvedorConexao({ children }: { children: ReactNode }) {
       // O token vai na primeira mensagem, nunca na URL.
       const servidor = lerServidor()
       if (ehAppAndroid && !servidor) return esquecerToken()
-      const ws = ehAppAndroid && servidor
-        ? new SocketNativo(servidor)
+      // Com reserva (Tailscale), alterna entre o Wi-Fi de casa e o .ts.net a cada falha.
+      const alvo = servidor?.reserva && tentativas % 2 === 1 ? { base: servidor.reserva } : servidor
+      const ws = ehAppAndroid && alvo
+        ? new SocketNativo(alvo)
         : new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`)
       wsRef.current = ws
 

@@ -12,6 +12,7 @@ export function LeitorQR({ aoLer, aoFechar }: { aoLer: (texto: string) => void; 
     let fluxo: MediaStream | null = null
     let quadro = 0
     let lido = false
+    let fechado = false
     const tela = document.createElement('canvas')
     const ctx = tela.getContext('2d', { willReadFrequently: true })
 
@@ -36,6 +37,8 @@ export function LeitorQR({ aoLer, aoFechar }: { aoLer: (texto: string) => void; 
     navigator.mediaDevices
       .getUserMedia({ video: { facingMode: 'environment' }, audio: false })
       .then((f) => {
+        // Fechou o leitor antes de a câmera abrir (por ex. com o pedido de permissão na tela): desliga já.
+        if (fechado) return f.getTracks().forEach((t) => t.stop())
         fluxo = f
         if (video.current) {
           video.current.srcObject = f
@@ -46,6 +49,7 @@ export function LeitorQR({ aoLer, aoFechar }: { aoLer: (texto: string) => void; 
       .catch(() => setErro('Sem acesso à câmera. Permita a câmera nas configurações do Android, ou digite o endereço.'))
 
     return () => {
+      fechado = true
       cancelAnimationFrame(quadro)
       fluxo?.getTracks().forEach((t) => t.stop())
     }

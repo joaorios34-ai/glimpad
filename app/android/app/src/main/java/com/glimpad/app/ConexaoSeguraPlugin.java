@@ -17,6 +17,7 @@ import java.security.MessageDigest;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
@@ -53,13 +54,21 @@ public class ConexaoSeguraPlugin extends Plugin {
 
     static final String REDE_LOCAL = "redeLocal";
     private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
-    private WebSocket socket;
+    private volatile WebSocket socket;
+    // Cada conexão nova (ou fechada pelo app) troca a geração: eventos de sockets antigos são ignorados.
+    private final AtomicInteger geracao = new AtomicInteger();
+    private boolean jaPediuRedeLocal = false;
 
-    /** Na rede local (com impressão) e no Android 17+, pede a permissão antes de conectar. Devolve true se pediu. */
+    /**
+     * Na rede local (com impressão) e no Android 17+, pede a permissão antes de conectar. Devolve true se tratou
+     * a chamada: pediu a permissão (só uma vez por abertura do app, para não insistir a cada reconexão) ou recusou.
+     */
     private boolean pediuRedeLocal(PluginCall call, String depois) {
         String impressao = call.getString("impressao");
         if (impressao == null || impressao.isEmpty() || Build.VERSION.SDK_INT < 37) return false;
         if (getPermissionState(REDE_LOCAL) == PermissionState.GRANTED) return false;
+        if (jaPediuRedeLocal) return semRedeLocal(call);
+        jaPediuRedeLocal = true;
         requestPermissionForAlias(REDE_LOCAL, call, depois);
         return true;
     }
@@ -140,19 +149,24 @@ public class ConexaoSeguraPlugin extends Plugin {
         if (pediuRedeLocal(call, "postDepoisDaPermissao")) return;
         try {
             Request pedido = new Request.Builder().url(url).post(RequestBody.create(corpo, JSON)).build();
-            cliente(call.getString("impressao")).newCall(pedido).enqueue(new Callback() {
+            // O cliente do WebSocket não tem limite de leitura; o POST precisa de um prazo para não ficar pendurado.
+            OkHttpClient c = cliente(call.getString("impressao")).newBuilder().callTimeout(15, TimeUnit.SECONDS).build();
+            c.newCall(pedido).enqueue(new Callback() {
                 @Override
-                public void onFailure(Call c, IOException e) {
+                public void onFailure(Call chamada, IOException e) {
                     call.reject("Não achei o PC: " + e.getMessage());
                 }
 
                 @Override
-                public void onResponse(Call c, Response r) throws IOException {
-                    JSObject ret = new JSObject();
-                    ret.put("status", r.code());
-                    ret.put("corpo", r.body() != null ? r.body().string() : "");
-                    r.close();
-                    call.resolve(ret);
+                public void onResponse(Call chamada, Response r) {
+                    try (Response resposta = r) {
+                        JSObject ret = new JSObject();
+                        ret.put("status", resposta.code());
+                        ret.put("corpo", resposta.body() != null ? resposta.body().string() : "");
+                        call.resolve(ret);
+                    } catch (Exception e) {
+                        call.reject("Não achei o PC: " + e.getMessage());
+                    }
                 }
             });
         } catch (Exception e) {
@@ -170,16 +184,18 @@ public class ConexaoSeguraPlugin extends Plugin {
         }
         if (pediuRedeLocal(call, "conectarDepoisDaPermissao")) return;
         fecharAtual(1000, "nova conexão");
+        final int minha = geracao.get();
         try {
             Request pedido = new Request.Builder().url(url).build();
             socket = cliente(call.getString("impressao")).newWebSocket(pedido, new WebSocketListener() {
                 @Override
                 public void onOpen(WebSocket ws, Response r) {
-                    notifyListeners("aberta", new JSObject());
+                    if (minha == geracao.get()) notifyListeners("aberta", new JSObject());
                 }
 
                 @Override
                 public void onMessage(WebSocket ws, String texto) {
+                    if (minha != geracao.get()) return;
                     JSObject m = new JSObject();
                     m.put("texto", texto);
                     notifyListeners("mensagem", m);
@@ -192,12 +208,12 @@ public class ConexaoSeguraPlugin extends Plugin {
 
                 @Override
                 public void onClosed(WebSocket ws, int codigo, String motivo) {
-                    avisarFechada(ws, codigo, motivo);
+                    avisarFechada(minha, codigo, motivo);
                 }
 
                 @Override
                 public void onFailure(WebSocket ws, Throwable t, Response r) {
-                    avisarFechada(ws, 1006, t.getMessage());
+                    avisarFechada(minha, 1006, t.getMessage());
                 }
             });
             call.resolve();
@@ -206,8 +222,9 @@ public class ConexaoSeguraPlugin extends Plugin {
         }
     }
 
-    private void avisarFechada(WebSocket ws, int codigo, String motivo) {
-        if (ws != socket) return; // conexão antiga, já substituída
+    private void avisarFechada(int minha, int codigo, String motivo) {
+        // Só a conexão atual avisa; troca a geração para avisar uma vez só.
+        if (!geracao.compareAndSet(minha, minha + 1)) return;
         socket = null;
         JSObject m = new JSObject();
         m.put("codigo", codigo);
@@ -231,6 +248,7 @@ public class ConexaoSeguraPlugin extends Plugin {
     }
 
     private void fecharAtual(int codigo, String motivo) {
+        geracao.incrementAndGet(); // os eventos da conexão fechada pelo app não chegam mais ao JS
         WebSocket s = socket;
         socket = null;
         if (s != null) s.close(codigo, motivo);

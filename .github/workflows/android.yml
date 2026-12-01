@@ -74,5 +74,6 @@ jobs:
         run: |
           nome="Glimpad-Android-${GITHUB_REF_NAME#v}.apk"
           cp "$RUNNER_TEMP/glimpad.apk" "$nome"
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || sleep 60 # a release é criada pelo workflow do instalador
+          # A release é criada pelo workflow do instalador: espera por ela até 10 minutos.
+          for i in $(seq 20); do gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && break; sleep 30; done
           gh release upload "$GITHUB_REF_NAME" "$nome" --clobber
