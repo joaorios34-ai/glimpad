@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, MessageCircle } from "lucide-react";
+import { Check, MessageCircle, Smartphone } from "lucide-react";
 import { Link } from "react-router";
 import { useIdioma } from "~/componentes/Moldura";
 import { BlocoCelular, Copiar } from "~/componentes/interativos";
@@ -14,6 +14,7 @@ export async function loader() {
   return {
     numero: v.numero,
     instalador: v.instalador,
+    android: v.android,
   };
 }
 
@@ -26,11 +27,15 @@ const t = {
     baixar: "Baixar a versão de teste",
     porCima: "Já tem instalado? Rode por cima: configuração e aparelhos pareados continuam.",
     notaCelular: "Mande este link para o computador e baixe por lá.",
+    android: "No Android, o app é baixado direto no celular:",
+    androidBaixar: "Baixar o app para Android",
     oQue: "O que testar",
     guia: 'Marque para se guiar. Nada fica guardado no site: os itens marcados só entram no aviso de "funcionou".',
     tarefas: [
       ["Instalar e parear pelo QR code", "Do download até o painel abrir no celular, sem pedir ajuda."],
-      ["Adicionar à Tela de Início", "No Safari: Compartilhar > Adicionar à Tela de Início."],
+      ["iPhone: adicionar à Tela de Início", "No Safari: Compartilhar > Adicionar à Tela de Início."],
+      ["Android: instalar o app e parear", "Baixe o app no celular, permita a instalação e toque em Ler o QR code, apontando para a página Parear celular do PC. No Android 17 ou mais novo, permita Dispositivos por perto."],
+      ["Android: voltar sozinho", "Com o app aberto, feche o Glimpad no PC e abra de novo: em poucos segundos o app deve reconectar sem você mexer."],
       ["Pausar e pular música", "Com Spotify, YouTube no navegador ou outro player tocando."],
       ["Abrir um atalho", "Qualquer programa ou site da tela Apps & Sites."],
       ["Ver o Bluetooth", "Fone ou controle ligado aparece como conectado? Este é o que mais precisa de teste."],
@@ -58,11 +63,15 @@ const t = {
     baixar: "Download the test version",
     porCima: "Already installed? Run it over the old one: settings and paired devices are kept.",
     notaCelular: "Send this link to your computer and download it there.",
+    android: "On Android, download the app right on the phone:",
+    androidBaixar: "Download the Android app",
     oQue: "What to test",
     guia: 'Check items to keep track. Nothing is stored on the site: checked items only go into the "it works" report.',
     tarefas: [
       ["Install and pair with the QR code", "From download to the panel opening on the phone, without asking for help."],
-      ["Add to Home Screen", "In Safari: Share > Add to Home Screen."],
+      ["iPhone: add to Home Screen", "In Safari: Share > Add to Home Screen."],
+      ["Android: install the app and pair", "Download the app on the phone, allow the install and tap Read QR code, pointing at the PC's Pair phone page. On Android 17 or newer, allow Nearby devices."],
+      ["Android: reconnect on its own", "With the app open, close Glimpad on the PC and open it again: within a few seconds the app should reconnect by itself."],
       ["Pause and skip music", "With Spotify, YouTube in the browser or another player playing."],
       ["Open a shortcut", "Any program or site on the Apps & Sites screen."],
       ["Check Bluetooth", "Do headphones or a controller show as connected? This one needs testing the most."],
@@ -95,7 +104,7 @@ const aviso = (titulo: string, corpo: string) =>
 export default function Teste({ loaderData }: Route.ComponentProps) {
   const idioma = useIdioma();
   const x = t[idioma];
-  const { numero, instalador } = loaderData;
+  const { numero, instalador, android } = loaderData;
   const [marcados, setMarcados] = useState<boolean[]>(() => x.tarefas.map(() => false));
   const itensMarcados = x.tarefas.filter((_, i) => marcados[i]).map(([nome]) => nome);
   const textoErro = `${x.assuntoErro(numero)}\n\n${x.corpoErro}`;
@@ -115,6 +124,13 @@ export default function Teste({ loaderData }: Route.ComponentProps) {
           </>
         )}
         <p className="mt-4 text-sm text-texto-suave">{x.porCima}</p>
+        {android && (
+          <div className="mt-5 border-t border-borda pt-5">
+            <p className="text-sm text-texto-suave">{x.android}</p>
+            <Botao para={android.url} tipo="secundario" icone={<Smartphone className="size-5" aria-hidden />} className="mt-3 w-full md:w-auto">{x.androidBaixar}</Botao>
+            <p className="mt-2 text-sm text-texto-fraco">{android.nome} · {tamanhoMB(android.bytes, idioma)}</p>
+          </div>
+        )}
       </div>
 
       <h2 className="mt-12 font-titulo text-xl font-semibold">{x.oQue}</h2>

@@ -96,7 +96,7 @@ Adaptado das diretrizes inspiradas em Andrej Karpathy (github.com/multica-ai/and
 - Ainda não confirmado em Windows real: a propriedade "conectado" do Bluetooth (`bluetooth.ps1`).
 
 ## Próximos passos combinados
-1. ~~**Site de teste da família**~~: publicado em 01/12/2026 em `glimpad.pages.dev`, aberto (sem Cloudflare Access: o projeto é open source). A área `/teste` manda erros e "funcionou" para o GitHub Issues; a família avisa o João direto. Nada de e-mail no site. Ao publicar uma release nova, o site só atualiza no próximo push no `main` (ou com "Retry deployment" no Pages).
+1. ~~**Site de teste da família**~~: publicado em 01/12/2026 em `glimpad.pages.dev`, aberto (sem Cloudflare Access: o projeto é open source). A área `/teste` manda erros e "funcionou" para o GitHub Issues; a família avisa o João direto. Nada de e-mail no site. Release nova ou editada dispara o workflow `Site`, que chama o deploy hook do Pages (segredo `CLOUDFLARE_DEPLOY_HOOK`).
 2. ~~**Publicar no GitHub**~~: feito em 29/11/2026. Repositório público `joaorios34-ai/glimpad` (antes `painel-pc`, que redireciona), release v1.0.5 com o instalador. Pendente: o PR #6 do Dependabot (TypeScript 7, Vite 8, Express 5, motion 14, lucide 1.x...) quebra o build e precisa de migração.
 2b. **Landing page** em `site/` (mesma stack do app): apresentação, documentação, download apontando para o GitHub Releases e novidades geradas no build a partir das releases.
 3. ~~**App Android**~~: feito em 01/12/2026, na 1.0.9.
