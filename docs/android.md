@@ -36,4 +36,4 @@ Servida pelo PC, ela ficaria presa ao endereço de cada PC e não teria os recur
 - Leitor de QR com jsQR (no próprio aparelho). O ML Kit do Google foi descartado porque manda diagnósticos e métricas de uso ao Google, contra a regra "sem telemetria".
 - Tela acesa pelo `FLAG_KEEP_SCREEN_ON` na MainActivity (sem plugin). Orientação: o app já desenha deitado quando o aparelho está em pé (`orientacao.tsx`), sem mudança.
 - 01/12/2026, primeiro teste no emulador (Android 17): o pareamento pela rede local esgotava o tempo. Com `targetSdk` 37, o Android 17 bloqueia a rede local sem a permissão `ACCESS_LOCAL_NETWORK` (grupo "Dispositivos por perto"). O plugin agora pede essa permissão antes de conectar pela rede local; pelo Tailscale ela não é pedida.
-- Falta: assinatura de distribuição com a chave nos Secrets; site com o download e a câmera do Android na página Privacidade; teste no emulador.
+- 01/12/2026: chave de assinatura definitiva nos Secrets (backup fora do GitHub, com o João) e teste completo no emulador (Android 17) pela rede local. Site com o download, o guia e a privacidade do Android já no main (PR #15). Primeira versão com o APK: 1.0.9.
